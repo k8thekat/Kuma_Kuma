@@ -558,27 +558,15 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
             self.add_separator(large=True)
         return self
 
-    def add_toggle(
-        self,
-        content: str,
-        /,
-        *,
-        enabled: bool,
-        on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]],
-        disabled: bool = False,
-    ) -> Self:
-        """Add a :class:`discord.ui.Section` of `content` with a :class:`ToggleButton` as its accessory.
+    def add_toggle(self, content: str, /, *, toggle: ToggleButton) -> Self:
+        """Add a :class:`discord.ui.Section` of `content` with `toggle` as its accessory.
 
         Parameters
         ----------
         content : :class:`str`
-            The text beside the toggle; usually a `**label**` line with a `-#` description under it.
-        enabled : :class:`bool`
-            The current state of the setting the toggle shows.
-        on_toggle : :class:`Callable[[discord.Interaction, bool], Awaitable[None]]`
-            Saves the change; called with the interaction and the new state.
-        disabled : :class:`bool`, optional
-            Grey the toggle out, by default `False`.
+            The text beside the toggle, usually a `**label**` line with a `-#` description under it.
+        toggle : :class:`ToggleButton`
+            A :class:`ToggleButton` subclass that saves the setting in :meth:`~ToggleButton.toggled`.
 
         Returns
         -------
@@ -586,7 +574,6 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
             Returns :class:`Self` for fluent chaining.
 
         """
-        toggle: ToggleButton = ToggleButton(enabled=enabled, on_toggle=on_toggle, disabled=disabled)
         return self.add_item(discord.ui.Section(content, accessory=toggle))
 
     def paginator_footer(self) -> Self:
@@ -747,38 +734,29 @@ class NavButton(discord.ui.Button[KumaLayoutView]):
 class ToggleButton(discord.ui.Button[KumaLayoutView]):
     """An On/Off button that shows a boolean setting and flips it when pressed.
 
-    The button owns its own look; `on_toggle` only has to save the new state. If the handler leaves
-    the interaction unanswered the button re-renders its view, so the flip shows either way.
+    The button owns its own look, subclasses only override :meth:`toggled` to save the new state. If
+    that leaves the interaction unanswered the button re-renders its view, so the flip shows either way.
 
     .. note::
-        A handler that rebuilds the whole panel can answer the interaction itself with
-        `edit_message(view=...)`; the button then skips its own re-render.
+        A subclass that rebuilds the whole panel can answer the interaction itself with
+        `edit_message(view=...)`, and the button then skips its own re-render.
 
     """
 
     view: KumaLayoutView
 
-    def __init__(
-        self,
-        *,
-        enabled: bool,
-        on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]],
-        disabled: bool = False,
-    ) -> None:
+    def __init__(self, *, enabled: bool, disabled: bool = False) -> None:
         """Create a :class:`ToggleButton`.
 
         Parameters
         ----------
         enabled : :class:`bool`
             The current state of the setting the toggle shows.
-        on_toggle : :class:`Callable[[discord.Interaction, bool], Awaitable[None]]`
-            Saves the change; called with the interaction and the new state.
         disabled : :class:`bool`, optional
             Grey the toggle out, by default `False`.
 
         """
         super().__init__(disabled=disabled)
-        self.on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]] = on_toggle
         self.enabled = enabled
 
     @property
@@ -793,10 +771,27 @@ class ToggleButton(discord.ui.Button[KumaLayoutView]):
         self.emoji = "✔️" if value is True else "✖️"
         self.style = discord.ButtonStyle.success if value is True else discord.ButtonStyle.secondary
 
+    async def toggled(self, interaction: discord.Interaction, enabled: bool) -> None:
+        """Save the new state of the setting.
+
+        .. note::
+            This function should be overridden in subclass instances.
+
+        Parameters
+        ----------
+        interaction : :class:`discord.Interaction`
+            The interaction from the press.
+        enabled : :class:`bool`
+            The state the toggle just flipped to.
+
+        """
+        raise NotImplementedError
+
     async def callback(self, interaction: discord.Interaction) -> None:
-        """Flip the state and hand it to `on_toggle`; re-render unless the handler already answered."""
+        """Flip the state and hand it to :meth:`toggled`, then re-render unless that already answered."""
         self.enabled = not self.enabled
-        await self.on_toggle(interaction, self.enabled)
+        await self.toggled(interaction=interaction, enabled=self.enabled)
+
         if interaction.response.is_done() is False:
             await interaction.response.edit_message(view=self.view)
 
