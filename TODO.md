@@ -91,7 +91,7 @@
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
 - Needs `[SONARR]` and/or `[RADARR]` sections in `local.ini` before commands work.
-- Untested against a live instance — check `/sonarr status` and `/radarr status` first.
+- `ListingPanel` and `SearchPanel` rebuild the whole panel on each page turn; consider paging them through `KumaContainer` pages on `KumaLayoutView` like the Reddit crawler.
 - `a_sonarr_radarr` needs editable install (`pip install -e ~/gitHub/a_sonarr_radarr --no-deps`) before the cog loads.
 - Hub carries `queue` messages — live-updating queue panel possible without Refresh.
 - Episode-level commands modelled but not exposed — tracked in the wrapper's own `TODO.md`.
