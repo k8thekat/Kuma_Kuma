@@ -87,9 +87,17 @@ anchor standing. Both anchoring forms agree on this deliberately. Decided; do no
 
 ### Owner gate is per-command, not per-cog
 
-`_owner_only()` is an `@app_commands.check` on each command. The panel's own `interaction_check`
-still restricts button presses to the user who opened the panel — that is a separate concern from the
-owner gate on the command that creates it.
+`_owner_only()` is an `@app_commands.check` on each command. Button presses are a separate concern:
+`ArrPanel` is a `KumaLayoutView`, so its inherited `interaction_check` gates presses on the panel's
+`owner`, which the command sets from `PanelAccess.owner()` (the invoker, the bot for public, `None`
+for preview).
+
+### Panels are built by the cog, per service
+
+`ArrCog.detail_panel()`, `add_panel()` and `status_panel()` raise `NotImplementedError`, and
+`SonarrCog` / `RadarrCog` override them to return their own panel subclass. Shared code (commands,
+`ArrPanel._build_detail`, `DetailPanel.open_add`) always goes through those methods, never a panel
+class directly, so it works for both services.
 
 ### Both cogs load from one `setup()`
 
