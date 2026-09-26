@@ -22,14 +22,13 @@ from __future__ import annotations
 
 import datetime
 import logging
-from collections.abc import Sequence
 from enum import Enum
 from typing import TYPE_CHECKING, Any, ClassVar, Optional, Self, TypeVar, Union, Unpack
 
 import discord
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Awaitable, Callable, Sequence
 
     from discord.ui.item import Item
 
@@ -124,19 +123,19 @@ class KumaLayoutView(discord.ui.LayoutView):
 
     cog: Optional[KumaCog]
     owner: Optional[Union[discord.Member, discord.User, discord.ClientUser]]
-    _containers: Sequence[KumaContainer] = []
+    _containers: list[discord.ui.Container]
     _indx: int
     _prev: NavButton
     _next: NavButton
     _nav_row: discord.ui.ActionRow[KumaLayoutView]
 
     @property
-    def container(self) -> KumaContainer:
+    def container(self) -> discord.ui.Container:
         """The current container in the :class:`KumaLayoutView` based upon its `indx` property."""
         return self._containers[self._indx]
 
     @property
-    def containers(self) -> Sequence[KumaContainer]:
+    def containers(self) -> Sequence[discord.ui.Container]:
         """All the container pages to be displayed via page turns."""
         return self._containers
 
@@ -181,11 +180,12 @@ class KumaLayoutView(discord.ui.LayoutView):
 
         """
         super().__init__(timeout=timeout)
-
-        # Default new view index to 0.
-        self.indx = 0
+        self._containers = []
         self.cog = cog
         self.owner = owner
+
+        # Default new view index to 0; the setter clamps against `_containers`, so it has to exist first.
+        self.indx = 0
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """Reject anyone but the person the panel was opened for."""
@@ -261,59 +261,81 @@ class KumaLayoutView(discord.ui.LayoutView):
         self._nav_row = discord.ui.ActionRow(self._prev, self._next)
         return self._nav_row
 
-    async def _mount_container(self, container: KumaContainer) -> None:
-        """Attach *container* to the view and run its :meth:`~KumaContainer._kuma_prepare` hook.
+    async def _mount_container(self, container: discord.ui.Container) -> None:
+        """Attach `container` to the view and run its :meth:`~KumaContainer._prepare` hook if it has one.
 
         Mounting is attach plus initialize: the container is added to the tree, then its own prepare
         hook builds whatever content needs a live :attr:`~KumaContainer.view`.
 
         Parameters
         ----------
-        container : :class:`KumaContainer`
-            The container to attach and prepare.
+        container : :class:`discord.ui.Container`
+            The container to attach, and prepare if it is a :class:`KumaContainer`.
 
         """
         self.add_item(container)
-        await container._prepare()  # noqa: SLF001
+
+        # Looked up by name rather than `isinstance`; a reload gives `KumaContainer` a new identity,
+        # and pages built before it would stop matching while they still have the hook.
+        prepare: Optional[Callable[[], Awaitable[None]]] = getattr(container, "_prepare", None)
+        if prepare is not None:
+            await prepare()
         # return container
 
-    # TODO: Allow/support discord.ui.Containers.
-    async def add_containers(self, containers: KumaContainer | Sequence[KumaContainer], position: int = 0) -> Self:
-        """Set a current container to :class:`KumaLayoutView` and handles any additional pages.
+    async def add_containers(
+        self,
+        containers: Union[discord.ui.Container, Sequence[discord.ui.Container]],
+        position: int = 0,
+    ) -> Self:
+        """Set the container pages on the :class:`KumaLayoutView` and mount the current one.
 
         .. note::
-            Adds navigation buttons if there is more than 1 :class:`KumaContainer`.
+            Adds navigation buttons if there is more than 1 container.
 
         .. warning::
-            This does not support :class:`discord.ui.Container` as they do not have
+            A plain :class:`discord.ui.Container` is mounted as it was built. Only a :class:`KumaContainer`
+            gets :meth:`~KumaContainer.populate` and a page footer.
 
         Parameters
         ----------
-        containers : :class:`Union[KumaContainer, Sequence[KumaContainer]]`
+        containers : :class:`Union[discord.ui.Container, Sequence[discord.ui.Container]]`
             A single container or the ordered pages to page through.
         position : :class:`int`, optional
-            The page to open on, clamped to the page count, by default ``0``.
+            The page to open on, clamped to the page count, by default `0`.
 
         Returns
         -------
         :class:`Self`
             Returns :class:`Self` for fluent chaining.
 
+        Raises
+        ------
+        TypeError
+            An entry is not a :class:`discord.ui.Container`.
+        ValueError
+            `containers` is empty.
+
         """
-        if isinstance(containers, Sequence):
-            self._containers = [entry for entry in containers if isinstance(entry, KumaContainer)]
-        elif isinstance(containers, KumaContainer):
-            self._containers = [containers]
+        if isinstance(containers, discord.ui.Container):
+            containers = [containers]
 
-        if len(self._containers) == 0:
-            msg = "Type of parameter `containers` is not <KumaContainer> or Sequence<KumaContainer>."
-            raise TypeError(msg)
+        # Checked against discord.py's `Container`; it never gets reloaded, so its identity is stable.
+        for entry in containers:
+            if isinstance(entry, discord.ui.Container) is False:
+                msg: str = f"Expected a discord.ui.Container, got {type(entry).__name__}."
+                raise TypeError(msg)
 
+        if len(containers) == 0:
+            msg = "The parameter `containers` is empty, there is nothing to show."
+            raise ValueError(msg)
+
+        self._containers = list(containers)
         self.indx = position
         await self._mount_container(self.container)
 
-        if len(self._containers) > 1:
+        if self.c_length > 1:
             self.add_item(self.navigation_row())
+
         return self
 
     @classmethod
@@ -411,8 +433,8 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
         *children : :class:`discord.ui.Item`
             Initial child items, forwarded to :class:`discord.ui.Container`.
         include_footer : :class:`bool`, optional
-            Add a footer during :meth:`_kuma_prepare` - a page counter while the view paginates, a
-            plain credit line otherwise, by default ``False``.
+            Add a footer during :meth:`_prepare` - a page counter while the view paginates, a
+            plain credit line otherwise, by default `False`.
         **kwargs : :class:`Unpack[ContainerParams]`
             Remaining :class:`discord.ui.Container` keyword arguments (``accent_colour``, ``spoiler``, ``id``).
 
@@ -429,16 +451,17 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
         content rather than this method, so neither the guard nor a ``super()`` call is their concern.
 
         """
-        if self._kuma_prepared:
+        if self._kuma_prepared is True:
             return
+
         self._kuma_prepared = True
 
         try:
             await self.populate()
         except NotImplementedError:
-            LOGGER.debug("<%s.%s> | Populate called on an object with a non-overwritten function. ", type(self).__name__, "_kuma_prepare")
+            LOGGER.debug("<%s.%s> | Populate called on an object with a non-overwritten function.", type(self).__name__, "_prepare")
 
-        if self._include_footer:
+        if self._include_footer is True:
             if self.view.c_length == 1:
                 self.footer()
             else:
@@ -447,8 +470,9 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
     async def populate(self) -> None:
         """Build async or view-dependent content here.
 
-        ..note::
-            This function should be overriden in subclass instances.
+        .. note::
+            This function should be overridden in subclass instances.
+
         """
         raise NotImplementedError
 
