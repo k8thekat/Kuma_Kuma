@@ -40,7 +40,13 @@ if TYPE_CHECKING:
     from ._types import *
 
 
-def reload_module_dependencies(module_path: str, /, *, package_root: str = "utils") -> set[str]:
+def reload_module_dependencies(
+    module_path: str,
+    /,
+    *,
+    package_root: str = "utils",
+    seen: Optional[set[str]] = None,
+) -> set[str]:
     """Reload a module *and* every project-owned module it imports, leaf-first.
 
     Python caches imports in ``sys.modules``. When discord.py reloads an
@@ -58,6 +64,12 @@ def reload_module_dependencies(module_path: str, /, *, package_root: str = "util
         Only modules whose name starts with this prefix are reloaded. This
         keeps us from reloading stdlib / discord.py / third-party modules,
         which is both pointless and dangerous. Defaults to ``"utils"``.
+    seen : set[str], optional
+        Modules already visited by a prior call. Pass the same set across a
+        batch of reloads (e.g. a ``!reload all`` loop) so shared dependencies
+        like ``utils.ui`` are reloaded exactly once - otherwise each call
+        creates a new generation of classes and `isinstance` silently fails
+        between extensions that got different generations. Mutated in place.
 
     Returns
     -------
@@ -75,7 +87,8 @@ def reload_module_dependencies(module_path: str, /, *, package_root: str = "util
     # Post-order DFS: append a module to `ordered` only *after* visiting all of
     # its dependencies, so the list ends up leaf-first (deps before dependents).
     ordered: list[ModuleType] = []
-    seen: set[str] = set()
+    if seen is None:
+        seen = set()
 
     def visit(module: ModuleType) -> None:
         # Guard against re-visiting and circular imports (A imports B, B imports

@@ -63,6 +63,7 @@ from extensions import EXTENSIONS
 from utils import (
     PALETTE_FORMATS,
     CodeFormat,
+    ErrorReporter,
     KumaContext,
     KumaEmojiTable,
     KumaHelpCommand,
@@ -72,8 +73,6 @@ from utils import (
     colourise_log,
     entry_level,
     parse_levels,
-    report_error,
-    setup_errors,
     setup_message_history,
     split_log_entries,
 )
@@ -544,8 +543,7 @@ class KumaCommandTree(app_commands.CommandTree):
         # first keeps a failed report from taking the caller's reply down with it.
         await self.answer_caller(interaction=interaction)
         try:
-            await report_error(
-                pool=self.client.pool,
+            await self.client.error_reporter.report(
                 owner=self.client.owner,
                 error=error,
                 command=(interaction.command and interaction.command.qualified_name) or "Unknown",
@@ -626,6 +624,7 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
     load, unload and reload routes through those two - `reload_extension` is remove then add - so
     there is no path by which a cog arrives or leaves without the map hearing about it.
     """
+    error_reporter: ErrorReporter
     msg_history: MessageHistory
 
     if TYPE_CHECKING:
@@ -765,7 +764,8 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
             async with self.pool.acquire() as conn:
                 await conn.execute(PREFIX_SETUP_SQL)
                 await conn.execute(OWNER_SETUP_SQL)
-            await setup_errors(self.pool)
+            self.error_reporter = ErrorReporter(pool=self.pool)
+            await self.error_reporter.setup()
             await setup_message_history(self.pool)
             self.msg_history = MessageHistory(pool=self.pool)
             self._message_cleanup.start()
@@ -975,8 +975,7 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
 
         # Record and report to self...
         try:
-            await report_error(
-                pool=self.pool,
+            await self.error_reporter.report(
                 owner=self.owner,
                 error=error,
                 command=context.command.qualified_name if context.command else context.message.content,

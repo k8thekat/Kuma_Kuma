@@ -22,14 +22,13 @@ from __future__ import annotations
 
 import datetime
 import logging
+from collections.abc import Sequence
 from enum import Enum
 from typing import TYPE_CHECKING, Any, ClassVar, Optional, Self, TypeVar, Union, Unpack
 
 import discord
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from discord.ui.item import Item
 
     from kuma_kuma import Kuma_Kuma
@@ -54,16 +53,14 @@ V = TypeVar("V", bound="KumaLayoutView", covariant=True)  # noqa: PLC0105
 
 
 class PanelAccess(Enum):
-    """Who may use a panel's buttons, chosen per command invocation.
-
-    :meth:`owner` maps each level onto a view owner: the invoker for :attr:`only_me`, the bot for
-    :attr:`public`, or ``None`` for :attr:`preview` - a display-only panel no one may interact with.
-
-    """
+    """Who may use a panel's buttons, chosen per command invocation."""
 
     public = 0
+    """Anyone can interact with the view."""
     preview = 1
+    """No one can interact with the view."""
     only_me = 2
+    """Only the user who dispatched the view can interact with it."""
 
     @property
     def name(self) -> str:
@@ -91,11 +88,11 @@ class PanelAccess(Enum):
             The invoker, the bot, or ``None`` for :attr:`preview`.
 
         """
-        if self is PanelAccess.public:
+        if self.value == 1:  # public
             return bot.user
-        if self is PanelAccess.only_me:
+        if self.value == 2:  # private/only_me
             return user
-        return None
+        return None  # preview aka bot owned.
 
     def owner_id(self, *, user: Union[discord.Member, discord.User], bot: Kuma_Kuma) -> int:
         """Return the owner id for panels that gate on an id; ``0`` for :attr:`preview`, which no one matches."""
@@ -275,9 +272,17 @@ class KumaLayoutView(discord.ui.LayoutView):
         """
         self.add_item(container)
         await container._prepare()  # noqa: SLF001
+        # return container
 
+    # TODO: Allow/support discord.ui.Containers.
     async def add_containers(self, containers: KumaContainer | Sequence[KumaContainer], position: int = 0) -> Self:
-        """Set the container pages and attach the current one; adds navigation if there is more than one.
+        """Set a current container to :class:`KumaLayoutView` and handles any additional pages.
+
+        .. note::
+            Adds navigation buttons if there is more than 1 :class:`KumaContainer`.
+
+        .. warning::
+            This does not support :class:`discord.ui.Container` as they do not have
 
         Parameters
         ----------
@@ -292,7 +297,15 @@ class KumaLayoutView(discord.ui.LayoutView):
             Returns :class:`Self` for fluent chaining.
 
         """
-        self._containers = [containers] if isinstance(containers, KumaContainer) else containers
+        if isinstance(containers, Sequence):
+            self._containers = [entry for entry in containers if isinstance(entry, KumaContainer)]
+        elif isinstance(containers, KumaContainer):
+            self._containers = [containers]
+
+        if len(self._containers) == 0:
+            msg = "Type of parameter `containers` is not <KumaContainer> or Sequence<KumaContainer>."
+            raise TypeError(msg)
+
         self.indx = position
         await self._mount_container(self.container)
 
@@ -409,7 +422,7 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
         """Mount-time entry point: populate the container once, then add the footer.
 
         Called by :meth:`KumaLayoutView._mount_container` after attach, so :attr:`view` is live.
-        Owns the run-once guard and the footer; subclasses override :meth:`_populate` for their
+        Owns the run-once guard and the footer; subclasses override :meth:`populate` for their
         content rather than this method, so neither the guard nor a ``super()`` call is their concern.
 
         """
@@ -429,7 +442,11 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
                 self.paginator_footer()
 
     async def populate(self) -> None:
-        """Build async or view-dependent content once the container is attached; the base adds nothing."""
+        """Build async or view-dependent content here.
+
+        ..note::
+            This function should be overriden in subclass instances.
+        """
         raise NotImplementedError
 
     def footer(self, include_sep: bool = False) -> Self:
@@ -494,7 +511,7 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
         return self.add_item(KumaTextDisplay(content, max_lines=max_lines))
 
     def add_title(self, title: str, /, *, include_separator: bool = True) -> Self:
-        """Add a ``## title`` heading, optionally followed by a large separator.
+        """Add a `## title` heading, optionally followed by a large separator.
 
         Parameters
         ----------
