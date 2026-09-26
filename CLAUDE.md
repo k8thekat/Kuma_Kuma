@@ -82,7 +82,7 @@ not a running narration.
   source is proof the line was not hers - it is the single most reliable Claude tell. This is absolute
   and covers **comments, docstrings, and every string the bot sends** (replies, error notes,
   `app_commands` `describe`/`choices` text), not just prose comments. Where you would reach for one,
-  use nothing, a single `-`, or `;` / a comma to join the clauses. Copied content (e.g. the
+  use nothing, a single `-`, a comma, or split it into two sentences. Copied content (e.g. the
   `UnicodeTable`) is the only exemption.
 - **Section markers use regions, not dashed banners.** A structural block gets a folding region,
   `# region --- Name ---` closed by `# endregion` (see the top of `extensions/sonarr_radarr.py`); a
@@ -91,7 +91,11 @@ not a running narration.
 - Keep them **short**. Hers run one or two lines and stop; a comment that needs a paragraph is
   usually a `.. note::` on the docstring instead. Do not narrate the history of a bug in a comment;
   what it protects against is worth a clause, not a story. `CHANGELOG.md` is where the history goes.
-- Sentence case, ordinary prose, and `;` to join two clauses rather than splitting into two comments.
+- Sentence case, ordinary prose, and a conversational voice that talks as the bot or as her ("ignore
+  ourselves and any other bot accounts", "we grab the parent from our cache").
+- **Go easy on `;`.** She joins clauses with one in only 1-4% of comments, while Claude does it in about
+  a quarter of them, so a "clause; clause" comment reads as Claude. Prefer "so" / "because", a comma, or
+  two short sentences. See `CODING_STYLE.md` §17 for the measurement.
 
 ### Logging
 

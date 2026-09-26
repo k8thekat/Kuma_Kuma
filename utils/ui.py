@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING, Any, ClassVar, Optional, Self, TypeVar, Union,
 import discord
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from discord.ui.item import Item
 
     from kuma_kuma import Kuma_Kuma
@@ -47,6 +49,7 @@ __all__ = (
     "KumaTextDisplay",
     "KumaView",
     "PanelAccess",
+    "ToggleButton",
 )
 
 V = TypeVar("V", bound="KumaLayoutView", covariant=True)  # noqa: PLC0105
@@ -88,11 +91,11 @@ class PanelAccess(Enum):
             The invoker, the bot, or ``None`` for :attr:`preview`.
 
         """
-        if self.value == 1:  # public
+        if self.value == 0:  # public aka bot owned.
             return bot.user
         if self.value == 2:  # private/only_me
             return user
-        return None  # preview aka bot owned.
+        return None  # preview, no one owns it.
 
     def owner_id(self, *, user: Union[discord.Member, discord.User], bot: Kuma_Kuma) -> int:
         """Return the owner id for panels that gate on an id; ``0`` for :attr:`preview`, which no one matches."""
@@ -531,6 +534,37 @@ class KumaContainer(discord.ui.Container[KumaLayoutView]):
             self.add_separator(large=True)
         return self
 
+    def add_toggle(
+        self,
+        content: str,
+        /,
+        *,
+        enabled: bool,
+        on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]],
+        disabled: bool = False,
+    ) -> Self:
+        """Add a :class:`discord.ui.Section` of `content` with a :class:`ToggleButton` as its accessory.
+
+        Parameters
+        ----------
+        content : :class:`str`
+            The text beside the toggle; usually a `**label**` line with a `-#` description under it.
+        enabled : :class:`bool`
+            The current state of the setting the toggle shows.
+        on_toggle : :class:`Callable[[discord.Interaction, bool], Awaitable[None]]`
+            Saves the change; called with the interaction and the new state.
+        disabled : :class:`bool`, optional
+            Grey the toggle out, by default `False`.
+
+        Returns
+        -------
+        :class:`Self`
+            Returns :class:`Self` for fluent chaining.
+
+        """
+        toggle: ToggleButton = ToggleButton(enabled=enabled, on_toggle=on_toggle, disabled=disabled)
+        return self.add_item(discord.ui.Section(content, accessory=toggle))
+
     def paginator_footer(self) -> Self:
         """Add a footer showing the current page position.
 
@@ -684,6 +718,63 @@ class NavButton(discord.ui.Button[KumaLayoutView]):
     async def callback(self, interaction: discord.Interaction) -> None:
         """Turn the panel; the view's :meth:`interaction_check` has already gated the caller."""
         await self.view.page_turn(interaction=interaction, step=self.step)
+
+
+class ToggleButton(discord.ui.Button[KumaLayoutView]):
+    """An On/Off button that shows a boolean setting and flips it when pressed.
+
+    The button owns its own look; `on_toggle` only has to save the new state. If the handler leaves
+    the interaction unanswered the button re-renders its view, so the flip shows either way.
+
+    .. note::
+        A handler that rebuilds the whole panel can answer the interaction itself with
+        `edit_message(view=...)`; the button then skips its own re-render.
+
+    """
+
+    view: KumaLayoutView
+
+    def __init__(
+        self,
+        *,
+        enabled: bool,
+        on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]],
+        disabled: bool = False,
+    ) -> None:
+        """Create a :class:`ToggleButton`.
+
+        Parameters
+        ----------
+        enabled : :class:`bool`
+            The current state of the setting the toggle shows.
+        on_toggle : :class:`Callable[[discord.Interaction, bool], Awaitable[None]]`
+            Saves the change; called with the interaction and the new state.
+        disabled : :class:`bool`, optional
+            Grey the toggle out, by default `False`.
+
+        """
+        super().__init__(disabled=disabled)
+        self.on_toggle: Callable[[discord.Interaction, bool], Awaitable[None]] = on_toggle
+        self.enabled = enabled
+
+    @property
+    def enabled(self) -> bool:
+        """The state the toggle shows; setting it restyles the label, emoji and colour to match."""
+        return self._enabled
+
+    @enabled.setter
+    def enabled(self, value: bool) -> None:
+        self._enabled: bool = value
+        self.label = "On" if value is True else "Off"
+        self.emoji = "✔️" if value is True else "✖️"
+        self.style = discord.ButtonStyle.success if value is True else discord.ButtonStyle.secondary
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        """Flip the state and hand it to `on_toggle`; re-render unless the handler already answered."""
+        self.enabled = not self.enabled
+        await self.on_toggle(interaction, self.enabled)
+        if interaction.response.is_done() is False:
+            await interaction.response.edit_message(view=self.view)
 
 
 class KumaView(discord.ui.View):
