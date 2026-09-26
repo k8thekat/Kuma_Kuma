@@ -47,33 +47,35 @@ def reload_module_dependencies(
     package_root: str = "utils",
     seen: Optional[set[str]] = None,
 ) -> set[str]:
-    """Reload a module *and* every project-owned module it imports, leaf-first.
+    """Reload every project-owned module that `module_path` imports, leaf-first.
 
-    Python caches imports in ``sys.modules``. When discord.py reloads an
-    extension it only re-executes that single file; the modules it imports
-    (e.g. ``utils.embeds``) are returned from cache unchanged. This walks the
-    dependency graph of ``module_path`` and reloads each dependency that lives
-    under ``package_root`` in bottom-up order, so a dependent module rebinds the
-    freshly-reloaded names of its dependencies.
+    Python caches imports in `sys.modules`. When discord.py reloads an extension it only re-executes
+    that single file, and the modules it imports (e.g. `utils.embeds`) come back from the cache
+    unchanged. This walks the dependency graph of `module_path` and reloads each dependency under
+    `package_root` in bottom-up order, then the package `__init__` so `from utils import X` sees the
+    new names.
+
+    .. note::
+        `module_path` itself is only reloaded when it lives under `package_root`. An extension is left
+        to `bot.reload_extension()`, which re-executes it anyway; reloading it here ran its imports
+        before the package `__init__` had the new names, so a newly exported name failed to import.
 
     Parameters
     ----------
-    module_path : str
-        The module to reload, dot-qualified (e.g. ``"utils.embeds"``).
-    package_root : str, optional
-        Only modules whose name starts with this prefix are reloaded. This
-        keeps us from reloading stdlib / discord.py / third-party modules,
-        which is both pointless and dangerous. Defaults to ``"utils"``.
-    seen : set[str], optional
-        Modules already visited by a prior call. Pass the same set across a
-        batch of reloads (e.g. a ``!reload all`` loop) so shared dependencies
-        like ``utils.ui`` are reloaded exactly once - otherwise each call
-        creates a new generation of classes and `isinstance` silently fails
-        between extensions that got different generations. Mutated in place.
+    module_path : :class:`str`
+        The module whose dependencies to reload, dot-qualified (e.g. `"extensions.sonarr_radarr"`).
+    package_root : :class:`str`, optional
+        Only modules whose name starts with this prefix are reloaded. This keeps us from reloading
+        stdlib / discord.py / third-party modules, which is both pointless and dangerous, by default `"utils"`.
+    seen : :class:`Optional[set[str]]`, optional
+        Modules already visited by a prior call. Pass the same set across a batch of reloads (e.g. a
+        `reload` with no args) so shared dependencies like `utils.ui` are reloaded exactly once.
+        Otherwise each call creates a new generation of classes and `isinstance` silently fails
+        between extensions that got different generations. Mutated in place, by default `None`.
 
     Returns
     -------
-    set[str]
+    :class:`set[str]`
         The names of every module that was reloaded.
 
     Raises
@@ -95,46 +97,44 @@ def reload_module_dependencies(
         # A) - mark `seen` *before* recursing.
         if module.__name__ in seen:
             return
+
         seen.add(module.__name__)
 
         # Inspect this module's namespace for references to other modules we own.
         for value in vars(module).values():
-            dep: Optional[ModuleType] = None
+            dependency: Optional[ModuleType] = None
 
             if isinstance(value, types.ModuleType):
                 # A direct `import utils.embeds` style reference.
-                dep = value
+                dependency = value
             elif hasattr(value, "__module__"):
                 # A `from utils.embeds import KumaEmbed` style reference: the
                 # class/function isn't a module, but its `__module__` tells us
                 # which module to reload.
-                dep = sys.modules.get(getattr(value, "__module__", None) or "")
+                dependency = sys.modules.get(getattr(value, "__module__", None) or "")
 
-            if dep is not None and dep.__name__.startswith(package_root):
-                visit(dep)
+            if dependency is not None and dependency.__name__.startswith(package_root):
+                visit(dependency)
 
         ordered.append(module)
 
     visit(root)
 
-    # Reload in dependency order. `ordered` has the root module last, so its
-    # imports are refreshed before it re-binds them.
+    # Only our package's submodules get reloaded here, in dependency order. The package `__init__`
+    # comes after them, and anything outside the package (the extension) is left to discord.py.
     reloaded: set[str] = set()
     for module in ordered:
+        if module.__name__.startswith(f"{package_root}.") is False:
+            continue
+
         importlib.reload(module=module)
         reloaded.add(module.__name__)
 
-    # When any submodule of the package root was reloaded, the root's ``__init__``
-    # still holds the *old* names from its ``from .submod import *`` lines.  Re-execute
-    # the package init so it re-binds them; without this, a consumer that does
-    # ``from utils import KumaContainer`` gets the stale v1 class while the freshly
-    # reloaded ``utils.ui`` now defines v2, and ``isinstance`` silently fails.
-    pkg_init: Optional[ModuleType] = sys.modules.get(package_root)
-    # Kept nested rather than combined; the outer check is "is there a root init we have not already
-    # done", the inner is "did anything under it actually reload", and one three-clause `and` hides that.
-    if pkg_init is not None and pkg_init.__name__ not in reloaded:  # noqa: SIM102
-        if any(name.startswith(f"{package_root}.") for name in reloaded):
-            importlib.reload(module=pkg_init)
-            reloaded.add(pkg_init.__name__)
+    # The package `__init__` still holds the *old* names from its `from .submod import *` lines, so
+    # it has to be re-run before anything does `from utils import X`, or a new name isn't there yet.
+    package_init: Optional[ModuleType] = sys.modules.get(package_root)
+    if package_init is not None and len(reloaded) > 0:
+        importlib.reload(module=package_init)
+        reloaded.add(package_init.__name__)
 
     return reloaded
