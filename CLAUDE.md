@@ -128,8 +128,9 @@ not a running narration.
     - Three or more columns, or anything needing alignment: a fenced code block, space padded.
       Nothing inside a fence renders, so no links, emoji or mentions in one.
     - Rows that each need a link or an emoji: a `###` heading per row with `-#` subtext under it.
-    - `·` (`UnicodeTable.middle_dot`) is the separator that reads well inline; `|` reads as a
-      broken table.
+    - `UnicodeTable.middle_dot` is the separator that reads well inline; `|` reads as a broken
+      table. Its glyph is `・` (U+30FB), not `·` (U+00B7). The table is the source of truth, so use
+      the table entry even where older text or a doc shows a different character.
 
 ## Replying about code
 

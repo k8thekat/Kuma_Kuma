@@ -605,7 +605,7 @@ class KumaTextDisplay(discord.ui.TextDisplay[KumaLayoutView]):
     """
 
     _char_limit: ClassVar[int] = 3500
-    "Character budget for the whole body, sat under Discord's ~4000 Components V2 limit."
+    "Character budget for the whole body. Discord's ~4000 Components V2 limit."
     _line_limit: ClassVar[int] = 50
     "Hard line cap; a `TextDisplay` stops rendering near 50 lines whatever the character budget."
     page_lines: ClassVar[int] = 25

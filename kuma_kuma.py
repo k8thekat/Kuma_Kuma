@@ -26,7 +26,7 @@ from __future__ import annotations
 __title__ = "Kuma Kuma"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __credits__ = "Kuma Kuma Bear"
 
 import argparse
@@ -96,7 +96,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=1, minor=0, revision=0, release_level="development")
+version_info: VersionInfo = VersionInfo(major=1, minor=0, revision=1, release_level="development")
 
 
 DB_FILENAME = "kuma_kuma.sqlite"
@@ -1209,8 +1209,8 @@ async def main(*, local_dev: bool = False, log_level: int = logging.INFO) -> boo
             await kuma.load_extension(name=extension.name)
             LOGGER.info("Loaded %sextension: %s", "module " if extension.ispkg else "", extension.name)
 
-        await kuma.load_extension(name="kuma_claude")
-        LOGGER.info("Loaded packaged extension: %s", "kuma_claude")
+        # await kuma.load_extension(name="kuma_claude")
+        # LOGGER.info("Loaded packaged extension: %s", "kuma_claude")
 
         await kuma.start()
 

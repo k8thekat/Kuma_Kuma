@@ -1,6 +1,6 @@
 [project]
 name = "kuma-kuma"
-version = "1.0.0"
+version = "1.0.1"
 authors = [{ name = "k8thekat", email = "Cadwalladerkatelynn@gmail.com" }]
 description = "Personal Discord bot for developing and testing Discord.py cogs."
 requires-python = ">=3.12"

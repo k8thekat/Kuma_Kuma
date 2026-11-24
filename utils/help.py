@@ -20,7 +20,7 @@ Software Foundation, 51 Franklin Street - Fifth Floor, Boston, MA
 
 from __future__ import annotations
 
-import contextlib
+import logging
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Optional, Union
 
@@ -29,60 +29,71 @@ from discord import app_commands
 from discord.ext import commands
 
 from .codeblocks import AnsiFore, AnsiStyle, CodeFormat, ansi, code_block
-from .cog import KumaEmojiTable, KumaResources
+from .cog import KumaEmojiTable, KumaResources, UnicodeTable
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
 __all__ = ("HelpEntry", "HelpSection", "KumaHelpCommand")
 
+LOGGER: logging.Logger = logging.getLogger(__name__)
 
-#: Inactivity timeout for a help panel, in seconds.
+# Inactivity timeout for a help panel, in seconds.
 HELP_TIMEOUT: float = 180.0
-#: Commands listed per cog before the rest are summarised as a count.
+# Commands listed per cog before the rest are summed up as a count.
 ENTRIES_PER_SECTION: int = 12
-#: Discord allows 25 options on a select; every cog past that is unreachable.
+# Discord allows 25 options on a select, so any cog past that can't be picked.
 MAX_SELECT_OPTIONS: int = 25
 
-#: Attachment filenames the panel's media items point at, as `/about` names them.
+# Attachment filenames the panel's media items point at, named the same as `/about` uses.
 BANNER_NAME: str = "banner.png"
 THUMBNAIL_NAME: str = "thumbnail.png"
+# Attachment name -> the KumaResources attribute it is uploaded from.
+_MEDIA_SOURCES: dict[str, str] = {BANNER_NAME: "banner", THUMBNAIL_NAME: "sticker2"}
 
-_BLURB: str = "Pick a drawer below to see what is in it, or ask about one command directly."
-#: Section name for right-click actions, which are commands but are not typed like one.
+# Section name for right-click actions, they are commands but you can't type them.
 CONTEXT_SECTION: str = "Context Menus"
-#: What each context menu type is attached to, for its one-line summary.
+# What each context menu type is attached to, for its one line summary.
 _CONTEXT_TARGETS: dict[discord.AppCommandType, str] = {
-    discord.AppCommandType.message: "Right-click a message → Apps",
-    discord.AppCommandType.user: "Right-click a user → Apps",
+    discord.AppCommandType.message: f"Right-click a message {UnicodeTable.right_arrow} Apps",
+    discord.AppCommandType.user: f"Right-click a user {UnicodeTable.right_arrow} Apps",
 }
-#: Sentinel :func:`_requirement` returns for an owner-gated command; it is already a whole phrase.
+# What `_requirement` returns for an owner gated command, it already reads as a whole phrase.
 OWNER_ONLY: str = "Owner only"
-#: `commands.check` factories whose closure holds the permissions they demand.
-_PERMISSION_CHECKS: frozenset[str] = frozenset({"has_permissions", "has_guild_permissions"})
 
 
+# region --- Helpers ---
 def _permission_label(names: Iterable[str]) -> str:
-    """Turn permission attribute names into the wording Discord's own UI uses."""
+    # Word them the way Discord's UI does, eg. "manage_messages" becomes "Manage Messages"
     return ", ".join(name.replace("_", " ").title() for name in sorted(names))
 
 
 def _requirement(command: Any) -> str:
-    """Return what a command demands of its caller, or an empty string.
+    """Get what a command demands of its caller, for the panel to show.
 
-    Two sources, because the two kinds of command record it in completely different places.
-    `default_permissions` is declared data and is read straight off application commands and the app
-    half of a hybrid. A prefix-only command has nothing declarative - `commands.has_permissions()`
-    builds a closure - so its predicate is unwrapped instead.
+    Application commands and the app half of a hybrid declare `default_permissions`, so that is read directly.
+    A prefix command only has the closure `commands.has_permissions()` builds, so we unwrap its predicate instead.
 
     .. warning::
-        Reading a closure is reaching into discord.py's internals, and a rewrite of those decorators
-        would quietly return nothing. That is why it is suppressed rather than allowed to raise: an
-        unlabelled command is a cosmetic loss, a help command that crashes is not.
+        Reading a closure reaches into discord.py's internals, and a rewrite of those decorators would quietly
+        return an empty string. Failures are suppressed, because a missing label is cosmetic and a crashing help
+        command is not.
+
+    Parameters
+    ----------
+    command : :class:`Any`
+        The prefix, hybrid, application or context menu command to inspect.
+
+    Returns
+    -------
+    :class:`str`
+        The permissions the command needs, eg. "Manage Messages", or :data:`OWNER_ONLY`.
+        - An empty string when the command has no requirement we can read.
 
     """
+    app_command: Any = getattr(command, "app_command", None)
     permissions: Optional[discord.Permissions] = getattr(command, "default_permissions", None) or getattr(
-        getattr(command, "app_command", None), "default_permissions", None
+        app_command, "default_permissions", None
     )
     if permissions is not None:
         return _permission_label(name for name, value in permissions if value)
@@ -91,42 +102,46 @@ def _requirement(command: Any) -> str:
         factory: str = getattr(check, "__qualname__", "").split(".")[0]
         if factory == "is_owner":
             return OWNER_ONLY
-        if factory in _PERMISSION_CHECKS:
-            with contextlib.suppress(Exception):
-                closure: dict[str, Any] = dict(
-                    zip(check.__code__.co_freevars, (cell.cell_contents for cell in check.__closure__ or ()), strict=False),
+
+        if factory in {"has_permissions", "has_guild_permissions"}:
+            # The decorator's closure holds the permissions it was given as `perms`
+            try:
+                position: int = check.__code__.co_freevars.index("perms")
+                wanted: dict[str, bool] = check.__closure__[position].cell_contents
+            except Exception as e:  # noqa: BLE001
+                LOGGER.debug(
+                    "<%s.%s> | Unable to read the check permissions | Command: %s | Error: %s", __name__, "_requirement", command, e
                 )
-                wanted: dict[str, bool] = closure.get("perms") or {}
-                if wanted:
-                    return _permission_label(name for name, value in wanted.items() if value)
+                continue
+
+            if wanted:
+                return _permission_label(name for name, value in wanted.items() if value)
     return ""
 
 
 def _plural(count: int, noun: str, suffix: str = "s") -> str:
-    """Return ``count`` and ``noun``, agreeing in number."""
     return f"{count} {noun}{'' if count == 1 else suffix}"
 
 
 def _truncate(text: str, limit: int) -> str:
-    """Shorten ``text`` to ``limit`` characters, ellipsis included."""
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
-#: Attachment name -> the :class:`KumaResources` attribute it is uploaded from.
-_MEDIA_SOURCES: dict[str, str] = {BANNER_NAME: "banner", THUMBNAIL_NAME: "sticker2"}
+# endregion
 
 
+# region --- Media ---
 def help_files(names: Iterable[str]) -> list[discord.File]:
-    """Return fresh attachments for a help panel.
+    """Build fresh attachments for a help panel.
 
-    A :class:`discord.File` wraps a handle that is consumed on send, so these are built per message
-    rather than shared. Only what the panel actually references is uploaded - a Components V2
-    message carries attachments but does not render them, so an unreferenced one is dead weight.
+    A :class:`discord.File` is used up when it is sent, so every message gets newly built files.
+    Only what the panel references is uploaded. A Components V2 message carries an attachment without showing it,
+    so an unreferenced file would be uploaded for no reason.
 
     Parameters
     ----------
     names : :class:`Iterable[str]`
-        Attachment filenames, from :data:`_MEDIA_SOURCES`.
+        The attachment filenames to build, keys of :data:`_MEDIA_SOURCES`.
 
     Returns
     -------
@@ -140,65 +155,72 @@ def help_files(names: Iterable[str]) -> list[discord.File]:
 
 @dataclass(slots=True, frozen=True)
 class PanelMedia:
-    """Where a panel's images live, for one particular message.
+    """The URLs a panel's banner and thumbnail load from, for one message.
 
-    ``attachment://`` resolves **only** against files uploaded in the same request. On an edit that
-    keeps its existing attachments there is nothing to resolve against, and Discord rejects the whole
-    payload with `50035 ... The referenced attachment was not found`. An already-uploaded image has
-    to be pointed at by its CDN URL instead, which is what this carries.
+    An `attachment://` URL only resolves against files uploaded in the same request.
+    An edit that keeps the message's attachments uploads nothing, so Discord rejects the whole payload with
+    `50035 ... The referenced attachment was not found`. An image already on the message is pointed at by its CDN URL instead.
 
     """
 
     banner: str
+    "The URL of the banner image on the overview."
     thumbnail: str
+    "The URL of the bear thumbnail beside every panel's header."
 
 
-#: Media for a message that is uploading its images alongside the components.
+# Media for a message that uploads its images alongside the components.
 UPLOADED_MEDIA: PanelMedia = PanelMedia(banner=f"attachment://{BANNER_NAME}", thumbnail=f"attachment://{THUMBNAIL_NAME}")
 
 
 def media_from(message: Optional[discord.Message], *, needed: Iterable[str]) -> Optional[PanelMedia]:
-    """Return CDN-backed media for ``message``, or None if it is missing anything ``needed``.
+    """Get CDN backed media for `message`, or None if the message lacks an attachment in `needed`.
 
     Parameters
     ----------
     message : :class:`Optional[discord.Message]`
         The message being edited.
     needed : :class:`Iterable[str]`
-        Attachment names the replacement panel will reference.
+        The attachment names the replacement panel will reference.
 
     Returns
     -------
     :class:`Optional[PanelMedia]`
-        URLs to reuse, or None when the caller should re-upload instead.
+        The URLs to reuse, or None when the caller should upload the images again.
 
     """
     by_name: dict[str, str] = {attachment.filename: attachment.url for attachment in (message.attachments if message else [])}
-    if any(name not in by_name for name in needed):
-        return None
+    for name in needed:
+        if name not in by_name:
+            return None
+
     return PanelMedia(
         banner=by_name.get(BANNER_NAME, UPLOADED_MEDIA.banner),
         thumbnail=by_name.get(THUMBNAIL_NAME, UPLOADED_MEDIA.thumbnail),
     )
 
 
+# endregion
+
+
+# region --- Data models ---
 @dataclass(slots=True)
 class HelpEntry:
-    """One command, flattened into just what the panel renders."""
+    """One command, flattened into the fields the panel renders."""
 
     name: str
     params: str
     summary: str
     aliases: tuple[str, ...] = ()
-    #: Rendered as `/name`, and invoked through the client rather than a prefix.
     slash: bool = False
-    #: What the caller needs, e.g. "Manage Messages" or "Owner only". Shown, never used to filter.
+    "If the command is a slash command, shown as `/name`, or not."
     requires: str = ""
+    "What the caller needs, eg. `Manage Messages` or `Owner only`. Shown on the panel, never used to filter."
 
 
 @dataclass(slots=True)
 class HelpSection:
-    """One cog and the commands the invoker is actually allowed to run."""
+    """One cog and the commands the invoker is allowed to run."""
 
     name: str
     description: str
@@ -206,12 +228,16 @@ class HelpSection:
 
     @property
     def key(self) -> str:
-        """Stable identifier used as the select option value."""
+        """The section's select option value, its name lowercased."""
         return self.name.lower()
 
 
+# endregion
+
+
+# region --- Panels ---
 class HelpSelect(discord.ui.Select["KumaHelpPanel"]):
-    """Jumps between cogs without re-running the command."""
+    """Select for jumping between cogs without running `help` again."""
 
     def __init__(self, *, sections: Sequence[HelpSection], selected: Optional[str] = None) -> None:
         options: list[discord.SelectOption] = [
@@ -230,11 +256,12 @@ class HelpSelect(discord.ui.Select["KumaHelpPanel"]):
         view: Optional[KumaHelpPanel] = self.view
         if view is None:
             return
+
         await view.rerender(interaction=interaction, selected=self.values[0])
 
 
 class HelpHomeButton(discord.ui.Button["KumaHelpPanel"]):
-    """Returns a focused panel to the overview."""
+    """Button that takes a focused panel back to the overview."""
 
     def __init__(self) -> None:
         super().__init__(label="Overview", style=discord.ButtonStyle.secondary)
@@ -244,19 +271,20 @@ class HelpHomeButton(discord.ui.Button["KumaHelpPanel"]):
         view: Optional[KumaHelpPanel] = self.view
         if view is None:
             return
+
         await view.rerender(interaction=interaction, selected=None)
 
 
 class KumaHelpPanel(discord.ui.LayoutView):
-    """The `help` panel.
+    """The panel `help` sends, either the overview or opened on one cog.
 
-    Renders from a snapshot of :class:`HelpSection` taken when the command ran, so paging between
-    cogs never re-runs command checks or touches the bot.
+    The panel renders from a snapshot of :class:`HelpSection` taken when the command ran.
+    Paging between cogs never runs command checks again or touches the bot.
 
     .. warning::
-        A Components V2 message cannot carry `content` or `embeds`, but it *can* carry attachments -
-        which is how the banner and thumbnail get here. How they are *referenced* differs between the
-        first send and a later edit; see :class:`PanelMedia` and :meth:`rerender`.
+        A Components V2 message can't carry `content` or `embeds`, but it can carry attachments, which is how the
+        banner and thumbnail get here. The first send and a later edit reference them differently, see
+        :class:`PanelMedia` and :meth:`rerender`.
 
     """
 
@@ -276,34 +304,36 @@ class KumaHelpPanel(discord.ui.LayoutView):
         self.selected: Optional[str] = selected
         self.media: PanelMedia = media
 
-        focus: Optional[HelpSection] = next((section for section in sections if section.key == selected), None)
-        # The banner rides on the overview only, so a focused panel must not keep it attached: an
-        # attachment no component points at is uploaded for nothing.
-        self.media_names: tuple[str, ...] = (THUMBNAIL_NAME,) if focus is not None else (BANNER_NAME, THUMBNAIL_NAME)
+        # The section the panel is opened on, None for the overview
+        self.focus: Optional[HelpSection] = None
+        for section in sections:
+            if section.key == selected:
+                self.focus = section
+                break
+
+        # Only the overview shows the banner, so a focused panel doesn't upload it
+        self.media_names: tuple[str, ...] = (THUMBNAIL_NAME,) if self.focus is not None else (BANNER_NAME, THUMBNAIL_NAME)
 
         container: discord.ui.Container = discord.ui.Container(accent_colour=discord.Color.og_blurple())
-        if focus is None:
+        if self.focus is None:
             self._build_home(container)
         else:
-            self._build_section(container, focus)
+            self._build_section(container, self.focus)
 
         container.add_item(discord.ui.Separator())
         container.add_item(discord.ui.TextDisplay(f"-# {self._summary()}"))
-        # The banner closes the panel the way `/about` uses `set_image`, and only on the overview -
-        # a focused list is a working reference, and wants the room for commands instead.
-        if focus is None:
+        # The banner closes the overview like `/about` does with `set_image`. A focused list keeps that room for commands
+        if self.focus is None:
             container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(self.media.banner)))
         self.add_item(container)
 
-        # Outside the container: navigation acts *on* the panel rather than being part of what it is
-        # showing, and the border is what says so.
+        # Navigation goes outside the container, it acts on the panel instead of being part of it
         if sections:
             self.add_item(discord.ui.ActionRow(HelpSelect(sections=sections, selected=selected)))
-        if focus is not None:
+        if self.focus is not None:
             self.add_item(discord.ui.ActionRow(HelpHomeButton()))
 
     def _header(self, *, title: str, blurb: str) -> discord.ui.Section:
-        """Return the titled header, with the bear sitting beside it."""
         return discord.ui.Section(
             f"## {title}",
             f"-# {blurb}",
@@ -311,20 +341,20 @@ class KumaHelpPanel(discord.ui.LayoutView):
         )
 
     def _build_home(self, container: discord.ui.Container) -> None:
-        """Render the overview: every cog, one line each."""
-        container.add_item(self._header(title="Kuma Kuma Bear", blurb=_BLURB))
+        container.add_item(
+            self._header(title="Kuma Kuma Bear", blurb="Pick a drawer below to see what is in it, or ask about one command directly."),
+        )
         container.add_item(discord.ui.TextDisplay(f"-# {self._prefix_line()}"))
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
 
         sections_text: str = "\n".join(
-            f"**{section.name}** · {len(section.entries)}\n-# {section.description}" for section in self.sections
+            f"**{section.name}** {UnicodeTable.middle_dot} {len(section.entries)}\n-# {section.description}" for section in self.sections
         )
         if not sections_text:
-            sections_text = f"-# {KumaEmojiTable.kuma_shrug} Nothing here you can run right now."
+            sections_text = f"-# Nothing here you can run right now. {KumaEmojiTable.kuma_shrug}"
         container.add_item(discord.ui.TextDisplay(sections_text))
 
     def _build_section(self, container: discord.ui.Container, section: HelpSection) -> None:
-        """Render one cog's commands."""
         container.add_item(self._header(title=section.name, blurb=section.description))
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
 
@@ -333,54 +363,61 @@ class KumaHelpPanel(discord.ui.LayoutView):
         for entry in window:
             label: str = f"/{entry.name}" if entry.slash else entry.name
             params: str = f" `{entry.params}`" if entry.params else ""
-            # Aliases ride on the summary line rather than the name line: `-#` is only subtext at the
-            # start of a line, so a second one further along would render as literal text.
+            # Aliases go on the summary line, `-#` is only subtext at the start of a line
             names: str = ", ".join(f"`{name}`" for name in entry.aliases)
-            alias: str = f" · {_plural(len(entry.aliases), 'alias', 'es')}: {names}" if entry.aliases else ""
-            # Shown, never used to filter: a moderator who cannot run something should still be able
-            # to see it exists and find out why, rather than have it silently missing.
+            alias: str = f" {UnicodeTable.middle_dot} {_plural(len(entry.aliases), 'alias', 'es')}: {names}" if entry.aliases else ""
+
+            # Shown but never used to filter, so a moderator can still see a command exists and why they can't run it
             needs: str = ""
             if entry.requires:
-                # "needs Owner only" does not parse; that one is already a complete phrase.
-                needs = f" · **{entry.requires}**" if entry.requires == OWNER_ONLY else f" · needs **{entry.requires}**"
+                # "needs Owner only" doesn't read right, that label is already a phrase
+                needs = (
+                    f" {UnicodeTable.middle_dot} **{entry.requires}**"
+                    if entry.requires == OWNER_ONLY
+                    else f" {UnicodeTable.middle_dot} needs **{entry.requires}**"
+                )
             lines.append(f"**{label}**{params}\n-# {entry.summary}{alias}{needs}")
 
         if remaining := len(section.entries) - len(window):
-            lines.append(f"-# …and {remaining} more. Ask about one by name for the details.")
+            lines.append(f"-# ...and {remaining} more. Ask about one by name for the details.")
 
         container.add_item(
-            discord.ui.TextDisplay("\n".join(lines) or f"-# {KumaEmojiTable.kuma_shrug} This drawer is empty."),
+            discord.ui.TextDisplay("\n".join(lines) or f"-# This drawer is empty. {KumaEmojiTable.kuma_shrug}"),
         )
 
     def _prefix_line(self) -> str:
-        """How to address the bot, said once here rather than repeated on every command line."""
         listed: str = " ".join(f"`{prefix.strip()}`" for prefix in self.prefixes)
-        # A mention is always a prefix - `_get_prefix` wraps the guild's own in `when_mentioned_or`
-        # - and is the only way in when a guild has set none of its own.
-        return f"Prefix: {listed} · or just mention me" if listed else "Mention me to run a command."
+        # `_get_prefix` wraps the guild's prefixes in `when_mentioned_or`, so a mention works even with no text prefix set
+        return f"Prefix: {listed} {UnicodeTable.middle_dot} or just mention me" if listed else "Mention me to run a command."
 
     def _summary(self) -> str:
-        """The counts line under the panel, scoped to whatever is on screen."""
-        focus: Optional[HelpSection] = next((section for section in self.sections if section.key == self.selected), None)
-        if focus is not None:
-            # Context menus have no name you can type, so pointing at `help <command>` would be a
-            # dead end for that one section.
-            if focus.name == CONTEXT_SECTION:
-                return f"{_plural(len(focus.entries), 'action')} · found under Apps on the right-click menu"
-            return f"{_plural(len(focus.entries), 'command')} in {focus.name} · `help <command>` for detail"
+        if self.focus is not None:
+            # Context menus have no name you can type, so `help <command>` would be a dead end there
+            if self.focus.name == CONTEXT_SECTION:
+                return f"{_plural(len(self.focus.entries), 'action')} {UnicodeTable.middle_dot} found under Apps on the right-click menu"
+            return (
+                f"{_plural(len(self.focus.entries), 'command')} in {self.focus.name} {UnicodeTable.middle_dot} `help <command>` for detail"
+            )
 
         total: int = sum(len(section.entries) for section in self.sections)
-        hidden: str = (
-            f" · {_plural(len(self.sections) - MAX_SELECT_OPTIONS, 'cog')} not listed" if len(self.sections) > MAX_SELECT_OPTIONS else ""
-        )
-        return f"{_plural(total, 'command')} · {_plural(len(self.sections), 'cog')}{hidden}"
+        hidden: str = ""
+        if len(self.sections) > MAX_SELECT_OPTIONS:
+            hidden = f" {UnicodeTable.middle_dot} {_plural(len(self.sections) - MAX_SELECT_OPTIONS, 'cog')} not listed"
+        return f"{_plural(total, 'command')} {UnicodeTable.middle_dot} {_plural(len(self.sections), 'cog')}{hidden}"
 
     async def rerender(self, *, interaction: discord.Interaction, selected: Optional[str]) -> None:
-        """Replace the panel in place, keeping its images where it can.
+        """Replace the panel in place, reusing the images already on the message.
 
-        The images are already on the message, so the replacement points at their CDN URLs rather
-        than re-uploading. If anything it needs is missing - going back to the overview after the
-        banner was dropped - it uploads afresh instead, which makes the panel self-healing.
+        The replacement points at the images' CDN URLs instead of uploading them again.
+        If the message is missing an image the new panel needs, eg. going back to the overview after the banner
+        was dropped, the images are uploaded again.
+
+        Parameters
+        ----------
+        interaction : :class:`discord.Interaction`
+            The select or button press asking for the new panel.
+        selected : :class:`Optional[str]`
+            The :attr:`HelpSection.key` to open, or None for the overview.
 
         """
         needed: tuple[str, ...] = (THUMBNAIL_NAME,) if selected else (BANNER_NAME, THUMBNAIL_NAME)
@@ -401,10 +438,10 @@ class KumaHelpPanel(discord.ui.LayoutView):
         await interaction.response.edit_message(view=panel, attachments=attachments)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        """Rejects anyone but the person who asked for help."""
+        """Reject anyone but the person who asked for help."""
         if interaction.user.id != self.user_id:
             await interaction.response.send_message(
-                content=f"That panel isn't yours! {KumaEmojiTable.kuma_shrug} Ask me for your own.",
+                content=f"That panel isn't yours! Ask me for your own. {KumaEmojiTable.kuma_shrug}",
                 ephemeral=True,
             )
             return False
@@ -412,7 +449,7 @@ class KumaHelpPanel(discord.ui.LayoutView):
 
 
 class KumaCommandPanel(discord.ui.LayoutView):
-    """Detail for a single command or group."""
+    """Detail panel for a single command or group."""
 
     def __init__(
         self,
@@ -433,15 +470,13 @@ class KumaCommandPanel(discord.ui.LayoutView):
             ),
         )
 
-        # Bot-authored, so the ESC bytes survive: the command name reads cyan and its parameters gray,
-        # the same vocabulary the console logger uses.
+        # We sent it, so the ESC bytes survive. The name reads cyan and the parameters gray, same as the console logger
         invocation: str = ansi(command.qualified_name, fore=AnsiFore.CYAN, style=AnsiStyle.BOLD)
         if command.signature:
             invocation += " " + ansi(command.signature, fore=AnsiFore.GRAY)
         container.add_item(discord.ui.TextDisplay(code_block(invocation, CodeFormat.ANSI)))
 
-        # Only what the header has not already said. `short_doc` is the first line of `help`, so a
-        # one-line docstring would otherwise appear twice on the same small panel.
+        # `short_doc` is the first line of `help` and already in the header, so we skip it here
         detail: str = "\n".join((command.help or "").splitlines()[1:]).strip()
         if detail:
             container.add_item(discord.ui.TextDisplay(f"> {detail}"))
@@ -467,59 +502,63 @@ class KumaCommandPanel(discord.ui.LayoutView):
         self.add_item(container)
 
 
+# endregion
+
+
+# region --- Help command ---
 class KumaHelpCommand(commands.HelpCommand):
     """A Components V2 help command for Kuma Kuma Bear.
 
-    Replaces discord.py's `DefaultHelpCommand`, which paginates into plain code blocks. Every
-    response here is a `LayoutView`, so nothing carries `content` or `embeds`.
+    Replaces discord.py's `DefaultHelpCommand`, which pages through plain code blocks.
+    Every response is a `LayoutView`, so nothing carries `content` or `embeds`.
 
     """
 
     def __init__(self, **options: Any) -> None:
-        options.setdefault(
-            "command_attrs",
-            {
+        if options.get("command_attrs") is None:
+            options["command_attrs"] = {
                 "help": "Shows what Kuma Kuma Bear can do.",
                 "aliases": ["commands", "h"],
-                # Keeps `help` out of its own listing - `filter_commands` drops hidden commands, and
-                # anyone reading this panel has evidently already found it. `help help` still works.
+                # Keeps `help` out of its own listing, anyone reading the panel already found it. `help help` still works
                 "hidden": True,
-            },
-        )
+            }
         super().__init__(**options)
 
     async def resolve_prefixes(self) -> list[str]:
-        """Return the guild's own text prefixes, mention forms stripped out.
+        """Get the guild's text prefixes, with the mention prefixes removed.
 
-        `_get_prefix` wraps whatever the guild has configured in `when_mentioned_or`, so what comes
-        back is the mention forms plus any text prefixes. The mentions are dropped here: they are
-        rendered as raw `<@id>` inside a code span, they are far wider than the command beside them,
-        and the panel says "or just mention me" in words instead.
+        `_get_prefix` wraps the guild's prefixes in `when_mentioned_or`, so the list includes the bot's mention forms.
+        Those are dropped, because they render as a raw `<@id>` in a code span. The panel says "or just mention me" instead.
 
         Returns
         -------
         :class:`list[str]`
-            Text prefixes, deduplicated, in the order `_get_prefix` gave them. Empty when the guild
-            has set none - in which case a mention is the only way in, and the panel says so.
+            The text prefixes, deduplicated, in the order `_get_prefix` gave them.
+            - Empty when the guild has set no text prefixes or the lookup failed, and the panel then says to mention the bot.
 
         """
-        with contextlib.suppress(Exception):
-            resolved: Any = await self.context.bot.get_prefix(self.context.message)
-            candidates: list[str] = [resolved] if isinstance(resolved, str) else list(resolved)
-            seen: dict[str, None] = {}
-            for candidate in candidates:
-                if candidate and not candidate.startswith("<@"):
-                    seen.setdefault(candidate, None)
-            return list(seen)
-        return []
+        try:
+            resolved: Union[list[str], str] = await self.context.bot.get_prefix(self.context.message)
+        except Exception as e:
+            LOGGER.exception(
+                "<%s.%s> | Failed to resolve prefixes | Guild ID: %s",
+                __class__.__name__,
+                "resolve_prefixes",
+                getattr(self.context.guild, "id", None),
+                exc_info=e,
+            )
+            return []
+
+        candidates: list[str] = [resolved] if isinstance(resolved, str) else list(resolved)
+        prefixes: list[str] = []
+        for candidate in candidates:
+            # Skip the mention forms and any duplicates
+            if candidate and not candidate.startswith("<@") and candidate not in prefixes:
+                prefixes.append(candidate)
+        return prefixes
 
     async def _send(self, view: Union[KumaHelpPanel, KumaCommandPanel]) -> None:
-        """Send a panel, with its images, without pinging anybody.
-
-        A help reply that mentions its asker produces a badge for something they already have open,
-        so mentions are suppressed explicitly rather than being left to the client default.
-
-        """
+        # Nobody needs a ping for a help panel they just asked for
         await self.get_destination().send(
             view=view,
             files=help_files(view.media_names),
@@ -528,7 +567,6 @@ class KumaHelpCommand(commands.HelpCommand):
         )
 
     def _entry(self, command: commands.Command[Any, ..., Any]) -> HelpEntry:
-        """Flatten one command into a :class:`HelpEntry`."""
         return HelpEntry(
             name=command.qualified_name,
             params=command.signature,
@@ -538,7 +576,6 @@ class KumaHelpCommand(commands.HelpCommand):
         )
 
     def _app_entry(self, command: app_commands.Command[Any, ..., Any]) -> HelpEntry:
-        """Flatten one application command into a :class:`HelpEntry`."""
         params: str = " ".join(
             f"<{parameter.display_name}>" if parameter.required else f"[{parameter.display_name}]" for parameter in command.parameters
         )
@@ -551,16 +588,16 @@ class KumaHelpCommand(commands.HelpCommand):
         )
 
     def _app_entries(self, cog: Optional[commands.Cog]) -> list[HelpEntry]:
-        """Flatten a cog's application commands, groups walked for their subcommands.
+        """Flatten a cog's application commands, walking groups for their subcommands.
 
-        `HelpCommand` only ever sees `cog.get_commands()`, which is prefix and hybrid commands. A cog
-        whose surface is pure `app_commands` - `ClaudeCog` is entirely one `app_commands.Group` -
-        is therefore invisible to it, cog and all. Hybrids are not double counted: they appear in
-        `get_commands()` and are absent from `get_app_commands()`.
+        `HelpCommand` only sees `cog.get_commands()`, which holds prefix and hybrid commands.
+        A cog with only `app_commands`, such as one built on an `app_commands.Group`, would be missing from the panel without this.
+        Hybrids aren't counted twice, because `get_app_commands()` leaves them out.
 
         """
         if cog is None:
             return []
+
         entries: list[HelpEntry] = []
         for command in cog.get_app_commands():
             if isinstance(command, app_commands.Group):
@@ -570,12 +607,10 @@ class KumaHelpCommand(commands.HelpCommand):
         return entries
 
     def _context_section(self) -> Optional[HelpSection]:
-        """Return the right-click actions as their own section, or None if there are none.
+        """Collect the right-click actions into a section, or None when no context menus are registered.
 
-        Context menus are registered straight onto the tree in a cog's `__init__` rather than owned
-        by it, so no cog claims them and `get_bot_mapping` never sees them. They also read nothing
-        like a command - there is no name to type - which is why they get a section instead of
-        being scattered through the others.
+        A cog registers its context menus straight onto the tree in `__init__`, so no cog owns them and `get_bot_mapping`
+        never sees them. They also have no name to type, so they get a section instead of being mixed into the cogs.
 
         """
         tree: app_commands.CommandTree[Any] = self.context.bot.tree
@@ -592,7 +627,7 @@ class KumaHelpCommand(commands.HelpCommand):
             HelpEntry(
                 name=menu.name,
                 params="",
-                summary=_CONTEXT_TARGETS.get(menu.type, "Right-click → Apps"),
+                summary=_CONTEXT_TARGETS.get(menu.type, f"Right-click {UnicodeTable.right_arrow} Apps"),
                 requires=_requirement(menu),
             )
             for menu in sorted(found, key=lambda menu: menu.name.lower())
@@ -607,7 +642,7 @@ class KumaHelpCommand(commands.HelpCommand):
         self,
         mapping: Mapping[Optional[commands.Cog], list[commands.Command[Any, ..., Any]]],
     ) -> list[HelpSection]:
-        """Build the panel snapshot, dropping anything the invoker cannot run."""
+        """Build the panel snapshot, dropping every command the invoker can't run."""
         sections: list[HelpSection] = []
         for cog, cog_commands in mapping.items():
             usable: list[commands.Command[Any, ..., Any]] = await self.filter_commands(cog_commands, sort=True)
@@ -615,6 +650,7 @@ class KumaHelpCommand(commands.HelpCommand):
             entries.extend(self._app_entries(cog))
             if not entries:
                 continue
+
             entries.sort(key=lambda entry: entry.name.lower())
             description: str = (cog.description or "").split("\n")[0] if cog else "Bits that belong nowhere else."
             sections.append(
@@ -624,10 +660,12 @@ class KumaHelpCommand(commands.HelpCommand):
                     entries=entries,
                 ),
             )
+
         sections.sort(key=lambda section: section.name.lower())
         context: Optional[HelpSection] = self._context_section()
         if context is not None:
             sections.append(context)
+
         return sections
 
     async def send_bot_help(
@@ -642,7 +680,7 @@ class KumaHelpCommand(commands.HelpCommand):
         )
 
     async def send_cog_help(self, cog: commands.Cog, /) -> None:
-        """Render the overview panel, opened on ``cog``."""
+        """Render the overview panel, opened on `cog`."""
         sections: list[HelpSection] = await self._sections(self.get_bot_mapping())
         await self._send(
             KumaHelpPanel(
@@ -668,9 +706,12 @@ class KumaHelpCommand(commands.HelpCommand):
         )
 
     async def send_error_message(self, error: str, /) -> None:
-        """Report an unknown command in Kuma's voice rather than a bare string."""
+        """Report an unknown command in Kuma's voice instead of a bare string."""
         await self.get_destination().send(
-            content=f"{KumaEmojiTable.kuma_hmm} {error}",
+            content=f"{error} {KumaEmojiTable.kuma_hmm}",
             allowed_mentions=discord.AllowedMentions.none(),
             silent=True,
         )
+
+
+# endregion
