@@ -600,7 +600,7 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
     """Per guild prefixes off the `prefix` table, keyed by guild ID. See `guild_prefixes`"""
 
     # The owner_ids is updated via the Trust Add/Remove Command.
-    owner_ids: set[int]  # type: ignore - Parent annotates this attr far more strictly than we need.
+    owner_ids: set[int]
     # My Discord User ID. `owner_ids` grows at runtime via the `trusted` command, so anything that
     # should stay mine alone - eg. protecting my own ID from `trusted remove` - checks against this.
     owner_user_id: int = 144462063920611328
@@ -940,21 +940,26 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
             )
             if isinstance(error, commands.TooManyArguments):
                 await context.send(
-                    content=f"> You called the `{context.command.qualified_name}` command with too many arguments. {self.emoji_table.kuma_rawr}",
+                    content=(
+                        f"> You called the `{context.command.qualified_name}` command with too many arguments. {self.emoji_table.kuma_rawr}"
+                    ),
                     ephemeral=True,
                     delete_after=30,
                 )
             elif isinstance(error, commands.MissingRequiredArgument):
                 await context.send(
                     content=(
-                        f"> You called `{context.command.qualified_name}` command without the required arguments. {self.emoji_table.kuma_head_clench}"
+                        f"> You called `{context.command.qualified_name}` command without the required arguments. "
+                        f"{self.emoji_table.kuma_head_clench}"
                     ),
                     ephemeral=True,
                     delete_after=30,
                 )
             else:
                 await context.send(
-                    content=f"> We encountered an error executing the command `{context.command.qualified_name}`. {self.emoji_table.kuma_shrug}",
+                    content=(
+                        f"> We encountered an error executing the command `{context.command.qualified_name}`. {self.emoji_table.kuma_shrug}"
+                    ),
                     ephemeral=True,
                     delete_after=30,
                 )

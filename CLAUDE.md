@@ -10,12 +10,15 @@ Derived from the existing source. `ruff` config lives in `pyproject.toml` - run 
 touched and leave it clean. Pre-existing errors in files you did not touch are not yours to fix
 unless asked.
 
+About half of today's source is Claude's, written in her voice. Measure her style at the AI-free pins, `0952c22` here and
+`f5bef8f` for `extensions/` (`CODING_STYLE.md` §0), and never from the files as they are now.
+
 ### Typing
 
 - **`Optional[X]`, never `X | None`.** `UP045` is disabled in `pyproject.toml` specifically to allow
   this. Likewise `Union[A, B]` rather than `A | B`.
-- **Annotate locals**, not just signatures: `messages: list[discord.Message] = []`. This is pervasive
-  (~2000 occurrences) and is the single most visible habit in the codebase.
+- **Annotate locals**, not just signatures: `messages: list[discord.Message] = []`. This is pervasive,
+  about 470 at the pins and 48% of her bot code's locals (`CODING_STYLE.md` §18).
 - `ClassVar[...]` for mutable class attributes.
 - `from __future__ import annotations` at the top of new modules.
 - Runtime-only imports go under `if TYPE_CHECKING:`.
@@ -93,9 +96,14 @@ not a running narration.
   what it protects against is worth a clause, not a story. `CHANGELOG.md` is where the history goes.
 - Sentence case, ordinary prose, and a conversational voice that talks as the bot or as her ("ignore
   ourselves and any other bot accounts", "we grab the parent from our cache").
-- **Go easy on `;`.** She joins clauses with one in only 1-4% of comments, while Claude does it in about
-  a quarter of them, so a "clause; clause" comment reads as Claude. Prefer "so" / "because", a comma, or
-  two short sentences. See `CODING_STYLE.md` §17 for the measurement.
+- **Go easy on `;`.** She uses one in only 1-4% of comments, and hers sits where a comma would: after
+  an opening clause ("If a partial match is found; we run"), before "otherwise" / "then", or after a short
+  label ("Edge case; some gallery's apparently"). Claude's joins two full sentences, the second explaining
+  the first ("Bypass the response cache; image blobs bloat the SQLite backend"), and that shape reads as
+  Claude. Write it with "so" / "because" or as two short sentences. See `CODING_STYLE.md` §17.
+- **Say what the code does, and leave out the option it didn't take.** She never writes "rather than" (0 in 2,508
+  prose lines) or a ", not X" contrast (0), while Claude's `kuma_claude` has 135 and 31 in 3,457 lines.
+  "Instead of" is fine for a plain swap, as she writes it ("Start at 1 instead of 0").
 
 ### Logging
 
@@ -137,6 +145,17 @@ not a running narration.
 Include the actual code in replies - the real diff or the real snippet, formatted as it lands in the
 file, so the style can be checked at a glance rather than after the fact. Do not paraphrase a change
 into prose when the code itself is the answer.
+
+## Before reporting work as done
+
+Run `python3 ~/.claude/hooks/land_check.py <base>` from the repo root, or from `extensions/` for a cog change, since the
+submodule keeps its own history. `dead-code` in its WARN lines comes from vulture, with the `[tool.vulture]` table in
+`pyproject.toml`. A command, listener or override that discord.py or a base class calls by itself goes in that table.
+
+Her lines change only when the batch needs them to (`CODING_STYLE.md` §14, "Her lines in general"). land_check's
+`her-line` WARN lists any line of hers the batch rewrote without changing what it does, eg. `if self.recent_edit:` to
+`is True`, or a reason added to the end of her comment. Put it back, or list it under "Noticed in your code" in the
+report. `voice_pins` in `[tool.land_check]` holds the two pins, so it can tell her lines from Claude's older ones.
 
 ## Git
 

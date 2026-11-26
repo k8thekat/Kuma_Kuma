@@ -122,3 +122,17 @@ packages = []
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.land_check]
+# Her AI-free commits for the root and `extensions/` (CODING_STYLE.md section 0), so `her-line` can tell her lines apart.
+voice_pins = ["0952c22", "f5bef8f"]
+
+[tool.vulture]
+# Dead code, as land_check's `dead-code` WARN reports it. discord.py calls these itself, so vulture can't see a use.
+ignore_decorators = [
+    "@commands.*", "@*.command", "@*.group", "@app_commands.*", "@*.listener", "@discord.ui.*", "@tasks.loop",
+    "@*.error", "@*.autocomplete", "@*.before_loop", "@*.after_loop",
+]
+ignore_names = ["setup", "teardown", "setup_hook", "cog_*", "on_*", "interaction_check", "callback", "send_*_help"]
+# The archive is old copies, and these utils are vendored (CODING_STYLE.md section 0).
+exclude = ["*/private/*", "*/.archive/*", "utils/fuzzy.py", "utils/timezones.py", "utils/formats.py", "utils/embed_paginator.py"]
