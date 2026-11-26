@@ -87,6 +87,8 @@
 - See about getting the Subreddit's Banner/Icon for the Embed.
 - `check_subreddit` hits the Reddit API via `search_by_name` — expensive, could cache or HEAD `/r/{sub}/about.json`.
 - `normalize_subreddit()` only applied by `add_subreddit`; other commands take raw input.
+- Tag AI images, plan in `local_data/plans/reddit_ai_tag/plan.md`.
+    - #2 (parked) A local classifier for the unlabelled ones. The best model tested was wrong on about half its tags.
 
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
