@@ -41,6 +41,12 @@ points at is uploaded for nothing.
 
 A second `-#` further along the same line renders as literal text.
 
+### `KumaEmojiTable` holds application emojis
+
+They render in any server and in DMs. A server emoji needs the bot (or `@everyone`, for webhooks and interactions) to
+have Use External Emojis outside its own server, so the table moved off Neko Neko Cafe's copies on 2026-11-25. Upload a
+new one as an application emoji, `local_data/tools/discord_cli.py upload-emoji` does it.
+
 ## Command dispatch
 
 ### `Bot.on_message` and cog `on_message` listeners fire independently
@@ -281,3 +287,16 @@ default but undocumented.
 
 `__init__` maps the payload with `setattr(self, key, value)`, so renaming them for `N815` would
 break the mapping they exist for. Held with a file-level `# ruff: noqa: N801, N815`.
+
+## Reddit crawler (`extensions/reddit.py`)
+
+### Scripts share the crawler's Reddit rate limit
+
+Reddit allows our app about 1,000 calls per 10 minutes and the crawler uses about 560 of them, 94 subreddits at about
+3 calls each every 5 minutes. Anything else on the same credentials has to pace itself, or the crawler gets the 429s.
+`local_data/plans/reddit_ai_tag/classifier_eval/author_probe.py` waits whenever Reddit's remaining count drops below 450.
+
+### Reddit strips image metadata
+
+Single images and gallery previews arrive with no EXIF, C2PA or prompt chunks, so AI detection can't read them from
+the file. Measured 2026-11-24 on 368 images, 96 of them known AI.
