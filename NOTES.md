@@ -300,3 +300,17 @@ Reddit allows our app about 1,000 calls per 10 minutes and the crawler uses abou
 
 Single images and gallery previews arrive with no EXIF, C2PA or prompt chunks, so AI detection can't read them from
 the file. Measured 2026-11-24 on 368 images, 96 of them known AI.
+
+## Pixiv (`extensions/pixiv.py`)
+
+### Images are attached, never linked
+
+`i.pximg.net` answers 403 without `Referer: https://www.pixiv.net/`, and Discord's image fetcher sends none. So the cog
+downloads each page through `pixivapi` and attaches it, unlike the Reddit crawler's remote URLs.
+
+### R-18 only reaches age-restricted channels
+
+A work with `x_restrict` above 0 skips a webhook whose channel isn't age-restricted. The channel is read live when it's
+cached, so a channel changed after `pixiv webhook add` is still caught. Pixiv itself only lists R-18 works when the
+account has R-18 turned on.
+

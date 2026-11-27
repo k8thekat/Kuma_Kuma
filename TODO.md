@@ -92,6 +92,11 @@
     - #5 Tag by the poster, a username rule and a list of AI authors.
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
 
+### Pixiv (`extensions/pixiv.py`)
+- #6.3 Check it live once the refresh token is in `local.ini` `[PIXIV]`, plan in `local_data/plans/pixiv_follow/plan.md`.
+    - Turn on R-18 in the Pixiv account's settings, or R-18 works are never listed.
+    - Sync the command tree for `/pixiv`.
+
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
 - Needs `[SONARR]` and/or `[RADARR]` sections in `local.ini` before commands work.

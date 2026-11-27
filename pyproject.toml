@@ -108,7 +108,7 @@ venvPath = "."
 venv = ".venv"
 # gap (GoogleAPI-python) is an editable git install; pyright's static resolver
 # does not follow .pth-based editable installs, so the source root is listed here.
-extraPaths = ["/home/kat/gitHub/GoogleAPI-python", "/home/kat/gitHub/a_sonarr_radarr"]
+extraPaths = ["/home/kat/gitHub/GoogleAPI-python", "/home/kat/gitHub/a_sonarr_radarr", "/home/kat/gitHub/PixivAPI_Python"]
 typeCheckingMode = "standard"
 pythonVersion = "3.12"
 exclude = ["logs/**", "**/.venv/**", "**/.vscode-server/", "/usr/*", "**/node_modules", "**/__pycache__", "**/.*"]
