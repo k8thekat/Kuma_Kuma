@@ -62,10 +62,8 @@
 - The `?` commands are an if-chain; docstring already calls for a mapping.
 
 ### AutoMod (`extensions/automod.py`)
-- **The cog never kicks.** Docstring and `/mention_spam create` promise "established members are kicked" but `on_mention_spam` only bans new members and does nothing for everyone else. Fix is written up and ready to apply.
-- `new_member_role_ids` declared, read by `_is_new_member`, never populated — "has a new-member role" check is dead.
-- `_track_rule` adds to in-memory set on a failed insert — rule works until restart, then quietly stops.
-- No `on_automod_rule_delete` listener — a Discord-UI deletion leaves a stale row and `tracked_rule_ids` entry.
+- Check the kick live: a test account under 7 days old, a rule with an alert channel, then delete the rule in Server Settings.
+    - The bot needs Manage Server to get AutoMod events at all, and Kick Members for the kick.
 - `AutoModEmbed` lives in `moderator.py` — move to `utils/embeds.py` if AutoMod needs to report escalations.
 
 ### Moderator (`extensions/moderator.py`)

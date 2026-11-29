@@ -276,6 +276,26 @@ admin+guild-only and open+DM-capable are unsatisfiable under one parent.
 
 ## AutoMod (`extensions/automod.py`)
 
+### The events are named `automod_*`
+
+discord.py dispatches `on_automod_action`, `on_automod_rule_create`, `_update` and `_delete`. The listener was named
+`on_auto_moderation_action` and never fired, so nobody was ever banned or kicked.
+
+### One action event per rule action
+
+Discord sends an execution event for each action on the rule. A rule with an alert channel has two (block and alert),
+so the listener only acts on the `block_message` one, or it would kick twice.
+
+### The bot needs Manage Server
+
+Discord only sends AutoMod events to a bot with Manage Server in that guild. Without it the listener stays silent, and
+the kick also needs Kick Members.
+
+### One mention spam rule per server
+
+Discord allows one `MENTION_SPAM` rule per guild, so `/mention_spam create` checks for one first. A rule made in Server
+Settings never escalates, because only the rules the bot created are tracked. Delete it and create one with the command.
+
 ### `_is_new_member` fails open
 
 A member with no `joined_at` comes back False, so unknown tenure is treated as established. Safer
