@@ -136,3 +136,8 @@ ignore_decorators = [
 ignore_names = ["setup", "teardown", "setup_hook", "cog_*", "on_*", "interaction_check", "callback", "send_*_help"]
 # The archive is old copies, and these utils are vendored (CODING_STYLE.md section 0).
 exclude = ["*/private/*", "*/.archive/*", "utils/fuzzy.py", "utils/timezones.py", "utils/formats.py", "utils/embed_paginator.py"]
+
+[tool.neko_changelog]
+# The version lives in the bot's entry point, and the changelog is written on `development` only.
+version_file = "kuma_kuma.py"
+branch = "development"
