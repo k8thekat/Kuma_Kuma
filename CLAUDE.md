@@ -72,9 +72,12 @@ def parse_log(self, entries: int = 15, *, colour: bool = False) -> str:
 
 ### Comments
 
-Per `~/gitHub/CLAUDE.md`: comment whenever possible, high level, explaining *why* rather than what.
-The established habit here is a comment above a block explaining the reasoning or the trap it avoids,
-not a running narration.
+Per `~/gitHub/CLAUDE.md` §3: comment a section when it needs a clearer explanation, or to say why it was
+done that way when the code doesn't. The established habit here is a comment above a block explaining
+the reasoning or the trap it avoids, not a running narration.
+
+- **`# TODO(@k8thekat):` only for something she has to do,** or that only she can do. Any other TODO
+  drops the tag: `# TODO:`. The detail goes on the line under the tag line.
 
 - **Abbreviated names are fine for common short-lived locals** - `e` / `err` for exceptions,
   `res` for results, loop counters, and similar cases where meaning is obvious from context.
@@ -148,6 +151,8 @@ into prose when the code itself is the answer.
 
 ## Before reporting work as done
 
+Every Claude_Tools hook and check passes first, and every WARN line gets read. Bring her anything that needs her.
+
 Run `python3 ~/.claude/hooks/land_check.py <base>` from the repo root, or from `extensions/` for a cog change, since the
 submodule keeps its own history. `dead-code` in its WARN lines comes from vulture, with the `[tool.vulture]` table in
 `pyproject.toml`. A command, listener or override that discord.py or a base class calls by itself goes in that table.
@@ -163,5 +168,14 @@ report. `voice_pins` in `[tool.land_check]` holds the two pins, so it can tell h
 
 ## Housekeeping
 
-`TODO.md` and `CHANGELOG.md` are maintained per `~/gitHub/CLAUDE.md`; consult it for the marker
-characters and the changelog's theme-key format.
+`TODO.md` and `NOTES.md` are maintained per `~/gitHub/CLAUDE.md`.
+
+- **`CHANGELOG.md` is generated, never hand-edited.** neko_devkit's `neko-changelog` builds it from the commit
+  messages on a push to `development`, so the commit message carries the format. `[tool.neko_changelog]` in
+  `pyproject.toml` points it at `kuma_kuma.py` for the version.
+- It only writes a new block when the version in `kuma_kuma.py` changes. A commit pushed while the version stays the
+  same waits for the next bump.
+- The numbered TODO index is `local_data/plans/TODO_index.md`, finished plans go in `local_data/plans/finished/`.
+  `local_data/` keeps its old name until Kuma moves to `neko_devkit`.
+- Both repos are stage-only unless she says to commit, and the extensions submodule commits first. The parent then
+  stages `extensions` to bump it.
