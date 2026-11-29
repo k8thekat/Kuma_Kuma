@@ -1,3 +1,471 @@
+# Version - 1.0.1 - [a66037d](https://github.com/k8thekat/Kuma_Kuma/commit/a66037d)
+## Sonarr/Radarr emoji
+- *Claude AI-Assisted*
+
+### resources/arr_emoji/
+- Added the Sonarr/Radarr status icons and app logos.
+	- Kept as a resource for the Sonarr/Radarr panels later.
+
+### TODO.md
+- Added using the icons in the Sonarr/Radarr panels.
+
+## CLAUDE.md update
+- *Claude AI-Assisted*
+
+### CLAUDE.md
+- Updated the comment rule to match the global file.
+- Added the `@k8thekat` TODO tag rule.
+- Added the hook and warning check before reporting.
+- Noted the generated changelog and the TODO index.
+	- It only writes a new block on a version bump.
+- Noted committing the submodule before the parent.
+
+## AutoMod kick fix
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the AutoMod fix.
+
+### TODO.md
+- Replaced the AutoMod bugs with a live check.
+
+### NOTES.md
+- Added notes on the AutoMod events, permissions and rule limit.
+
+## Changelog from neko_devkit
+- *Claude AI-Assisted*
+
+### .github/workflows/changelog.yml
+- Switched to the neko_devkit workflow, pinned to v0.3.1.
+	- Each commit keeps its own headings in the changelog.
+
+### .github/scripts/gen_changelog.py
+- Removed, `neko-changelog` replaces it.
+
+### pyproject.toml
+- Added the `neko_changelog` version file and branch.
+
+## Ignore a symlinked venv
+- *Claude AI-Assisted*
+
+### .gitignore
+- Changed `.venv/` to `.venv`, which also ignores a symlink.
+
+## Pixiv artist follower
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the Pixiv cog.
+
+### pyproject.toml
+- Added PixivAPI_Python to pyright's extra paths.
+
+### TODO.md
+- Added the Pixiv live check.
+
+### NOTES.md
+- Added notes on Pixiv images and R-18 channels.
+
+## Style rules and lint fixes
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the FFXIV rebuild fixes.
+
+### kuma_kuma.py
+- Fixed three long error reply lines.
+- Removed an unneeded `type: ignore` on `owner_ids`.
+
+### pyproject.toml
+- Added the `land_check` and `vulture` settings.
+
+### CLAUDE.md
+- Added rules on measuring style, semicolons and contrasts.
+- Added the landing check and the rule on editing her lines.
+
+## Reddit rate limit handling
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the Reddit 429 handling.
+
+### TODO.md
+- Updated the Reddit AI tag entries.
+- Added a failing subreddit notice entry.
+
+### NOTES.md
+- Added notes on application emojis and Reddit's rate limit.
+
+## Reddit AI tag
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the Reddit AI tag.
+
+### utils/cog.py
+- Added the `ai_tag` application emoji to `KumaEmojiTable`.
+- Moved `KumaEmojiTable` to the bot's application emojis.
+	- The old IDs were Neko Neko Cafe's emojis, which other servers can't always show.
+
+### resources/kuma_kuma_emojis/ai_tag.png
+- Added the AI tag badge.
+
+### TODO.md
+- Added the parked AI classifier entry under the Reddit crawler.
+
+## Help command style pass, the extensions bump and version 1.0.1
+- *Claude AI-Assisted*
+
+### utils/help.py
+- Comments, docstrings and code brought in line with CODING_STYLE.md and the style checks.
+	- Plain `#` comments instead of `#:`, region markers around each block, shorter first-person comments with no `;` joins.
+	- Docstrings dropped from trivial private helpers, single backticks, named nouns, `Parameters` / `Returns` on the public ones.
+	- Loops in place of `next()` / `any()` / `.setdefault()` / `dict()`, and `contextlib.suppress` replaced by a logged `try`.
+- `resolve_prefixes` logs a failed prefix lookup instead of swallowing it.
+- `_requirement` logs a check it can't read at debug level.
+- Kuma emoji move to the end of the help panel's replies and empty states, including the unknown command error.
+- Structural characters come from `UnicodeTable`: middle dot separators and the context menu arrow.
+- Truncated text ends in `...` instead of an ellipsis character.
+
+### CLAUDE.md
+- `UnicodeTable.middle_dot` is `・` (U+30FB), and the table is the source of truth over any glyph a doc shows.
+
+### kuma_kuma.py
+- `kuma_claude` is no longer loaded at startup.
+- Bumped the version to 1.0.1.
+
+### pyproject.toml
+- Bumped the version to 1.0.1.
+
+### utils/ui.py
+- Reworded the `KumaTextDisplay._char_limit` docstring.
+
+### extensions
+- Bumped the submodule for the Reddit crawler hardening and review.
+
+## Changelog generator fixes
+
+
+### .github/scripts/gen_changelog.py *w/Claude
+- Version lookup also accepts the older `## Version -` header.
+- Fixed the first line of every commit being dropped; `git log` was passed `'--format="%B"'`, and without a shell the quotes are literal.
+	- Theme headers were lost and a `$` first line was never skipped once a release spanned more than one commit.
+- Headers are one `#` deeper than the commit line and always spaced, so `# file.py` becomes `## file.py` and `## Sub` nests as `### Sub`.
+- Branch check uses `git branch --show-current` instead of the first line of `git branch`, which is alphabetical.
+- The branch error message reported the closed `changelog` file instead of the branch.
+
+## Bump the extensions submodule for the Sonarr/Radarr access list
+
+
+## Bump the extensions submodule and refresh the Sonarr/Radarr TODOs
+
+
+### extensions
+- Points at the listing and search paging TODOs.
+
+### TODO.md
+- Dropped the Sonarr/Radarr "untested against a live instance" item; the cog has been run live.
+- Added the listing and search paging follow-up.
+
+## Bump the extensions submodule and update the Sonarr/Radarr notes
+
+
+### extensions
+- Points at the Sonarr/Radarr panel builder methods.
+
+### NOTES.md
+- The panel owner gate now comes from KumaLayoutView; added a note on the per-service panel builders.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the Sonarr/Radarr button and select subclasses.
+
+## ToggleButton saves through an overridable toggled() instead of a callable
+
+
+### ui.py *w/Claude
+- ToggleButton subclasses override toggled(interaction, enabled); the on_toggle constructor argument is gone.
+- KumaContainer.add_toggle takes a built ToggleButton subclass.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the Sonarr/Radarr panels moving onto KumaLayoutView.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the Reddit docstring fix.
+
+## Reload the utils package init before the extension re-imports it
+
+
+### __init__.py *w/Claude
+- reload_module_dependencies only reloads modules under package_root; the extension is left to bot.reload_extension().
+	- It used to reload the extension before re-running utils/__init__.py, so a newly exported name raised ImportError until a restart.
+- The package init re-runs whenever any submodule reloaded, before anything imports from it.
+- Docstring moved onto :class: roles and single backticks; dep renamed to dependency.
+
+## KumaLayoutView takes plain discord.ui.Containers and survives a utils reload
+
+
+### ui.py *w/Claude
+- add_containers accepts discord.ui.Container pages alongside KumaContainer, closing the TODO.
+	- Validated against discord.ui.Container, which is never reloaded, so pages built before a utils.ui reload still match.
+	- A bad entry raises TypeError and an empty list raises ValueError; entries are no longer silently dropped.
+- _mount_container runs _prepare only when the container has one, looked up by name so an old-class page still gets its footer.
+- _containers is assigned per instance in __init__ instead of a shared class-level list.
+- Fixed stale _kuma_prepare references, the populate note, and explicit is True checks in _prepare.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the layout switch removal.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the notification layout switch.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the notification settings model and the cog_load connection fix.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the Sonarr/Radarr style pass.
+
+## ToggleButton for Kuma CV2 panels and the PanelAccess owner fix
+
+
+### ui.py *w/Claude
+- Added ToggleButton: an On/Off button that restyles itself and hands the new state to an on_toggle handler.
+	- Re-renders its view unless the handler already answered the interaction.
+- Added KumaContainer.add_toggle to add a Section with a ToggleButton accessory.
+- PanelAccess.owner checked value 1 for public, which is preview; public and preview were swapped.
+
+### CLAUDE.md
+- Softened the semicolon guidance for comments; it is rare in hand-written code.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the compact Arr notification card, reddit 404 handling and the shared reload set.
+
+## Move error reporting onto an ErrorReporter class and tighten KumaLayoutView containers
+
+
+### error.py *w/Claude
+- report_error, setup_errors and the table helpers are now methods on ErrorReporter, held on the bot as error_reporter.
+	- Display constants moved onto the class as ClassVars; schema strings renamed to ERRORS_SETUP_SQL and OCCURRENCES_SETUP_SQL.
+	- Dropped the dashed section banners and the module overview comment.
+
+### kuma_kuma.py *w/Claude
+- setup_hook builds the ErrorReporter; both error handlers report through it.
+
+### __init__.py *w/Claude
+- reload_module_dependencies takes an optional seen set so a batch reload visits shared dependencies once.
+
+### ui.py
+- add_containers filters a sequence down to KumaContainer entries and raises TypeError when none are left.
+- PanelAccess members carry attribute docstrings; owner compares on value.
+- Sequence imported at runtime for the isinstance check; docstring touch-ups.
+
+### resources
+- Added no_poster.png, the fallback thumbnail for the compact Arr notification card.
+
+## Bump the extensions submodule
+
+
+### extensions
+- Points at the crawler CV2 and webhook refactor and the Arr notification improvements.
+
+## Update TODO with completed and re-scoped tasks
+
+
+### TODO.md
+- Cleared finished items across the Claude, Gatekeeper, UnicodeTable and Reddit sections.
+- Re-scoped Google Keep to the gap-based extensions/private/gkeep.py, the Reddit compare commands, and the utility source/fnsearch split.
+
+## Log command usage once on completion instead of per interaction
+
+
+### kuma_kuma.py
+- Added on_app_command_completion to log one line per completed slash command, and removed the command tree's interaction_check that logged every autocomplete keystroke and button press.
+- on_command_completion logs prefix usage only when the context is not an interaction, so a hybrid run as a slash is not logged twice.
+- on_command no longer logs usage; its cleanup comment notes logging now happens on completion.
+
+## Move the error module overview out of the license docstring
+
+
+### error.py
+- Relocated the recording, dedup and reporting overview from the license docstring into comments below the imports, leaving the docstring as the license only.
+
+## Annotation, get_emoji and helper pass over the cog utils
+
+
+### cog.py
+- Added create_webhook: a static helper that makes an application-owned webhook so it can carry CV2 components, raising PermissionError when the bot or member lacks Manage Webhooks.
+- Annotated the KumaEmojiTable entries as str and simplified get_emoji (and MooglesIntuitionEmojis.get_emoji) to a single dict lookup; documented the return as Optional.
+- Removed the retired to_inline_emoji comment block and the unused user_id_column class var.
+- UnicodeTable: grouped the status and geometric glyphs under section comments and normalised the two-space gap before the trailing comments.
+- Made to_discord_timestamp's time argument Optional, tidied get_url_req's response handling, and fixed docstring typos throughout.
+
+## Adopt the a_sonarr_radarr package and add a uv lockfile
+
+
+### pyproject.toml
+- Added a_sonarr_radarr to pyright's extraPaths for editable-install resolution.
+- Added an empty [tool.setuptools] packages list so the build backend treats the project as a non-package app.
+
+### uv.lock
+- New uv lockfile pinning the resolved dependency set, including a_sonarr_radarr from git.
+
+## Add CV2 text-pagination helpers to the layout view and container
+
+
+### utils/ui.py *w/Claude
+- KumaLayoutView.from_content builds a paginated view from text, one KumaContainer page per fitted chunk.
+- KumaTextDisplay.paginate splits content into fitted display pages, the multi-page sibling of _fit.
+- KumaContainer.add_title adds a heading and optional separator, matching add_text and add_separator.
+- Container lifecycle hooks made public and de-prefixed (populate, footer, paginator_footer, _prepare, _mount_container).
+
+## Typed view kwargs, the error report container, and a docstring and comment pass over utils
+
+
+### _types.py
+- Added the UI kwargs TypedDicts the views and embeds unpack: `ViewParams`/`ViewParamsPartial`, `LayoutViewParams`, `ContainerParams`, `ButtonParams`, `SelectParams` and `EmbedParams`.
+- Added `GitHubIssueSubmissionResponse` and the `EmojiInput` alias; `__all__` lists the new names.
+
+### error.py
+- `ErrorReport` is now `ErrorReportContainer`, a `KumaContainer` rather than a bare `discord.ui.LayoutView`.
+	- `report_error` wraps it in a `KumaLayoutView`; the view carries no cog and no interactive components, so `interaction_check` is never reached.
+- Accent colour moves to the `super().__init__` call instead of a hand-built container.
+
+### __init__.py
+- Reloading a submodule now re-executes the package root so its `from .submod import *` names re-bind.
+	- Without it `from utils import KumaContainer` kept handing back the stale class while the reloaded module defined a new one, and `isinstance` quietly failed.
+- Suppressed `SIM102` on the reload guard with a comment; combining the two conditions hides what each one checks.
+
+### cog.py *w/Claude
+- `UnicodeTable` gained `black_rectangle` and `white_rectangle`, and is now exported in `__all__` so callers outside a cog instance can reach it.
+- Noted why `get_request` logs with `type(self)`; the helper is shared, so `__class__` would only ever report `KumaCog`.
+- Closed the dangling `# region --- Moogle Intuition / FFXIV` marker at the end of the file.
+- Replaced em dashes with `-` and turned the dashed banners into plain comments.
+
+### context.py
+- Flagged the context logic for a revisit.
+
+### codeblocks.py
+- The `CodeFormat` grouping comments are plain labels rather than dashed banners.
+- Replaced em dashes with `-`.
+
+### animation.py
+- Replaced em dashes in docstrings and comments with `-`.
+
+### embeds.py
+- Replaced em dashes in docstrings and comments with `-`.
+
+### help.py
+- Replaced em dashes in docstrings and comments with `-`.
+
+### converter.py
+- Replaced the em dash in the `noqa` reason with `-`.
+
+### history.py
+- Docstring parameter separator is now `name : type`.
+
+### ui.py
+- Docstring parameter separator is now `name : type`.
+
+### extensions
+- Bumped for the public and preview panel access work and the Sonarr/Radarr notification fix.
+
+## kuma_kuma.py
+- Spaced the numpydoc parameter separator to `name : type` on 25 docstring lines so Pylance resolves the `:class:` role instead of rendering a raw `%%REF` placeholder.
+
+## CLAUDE.md
+- Documented the space-colon-space `name : type` rule and corrected the docstring example to match.
+
+## .vscode/settings.json
+- Enabled `python.analysis.supportRestructuredText` so RST docstring roles render as hover links.
+
+## resources/numpy_templates/numpy_overwrite.mustache
+- autoDocstring template now emits the spaced separator `{{var}} : :class:...`.
+
+## kuma_kuma.py
+- Replaced em dashes in comments, docstrings and log strings with a single `-`.
+
+## ui.py
+- Replaced em dashes in comments and docstrings with a single `-`.
+
+## CLAUDE.md
+- Comment rule now bans em dashes (`—`) as well as ` -- `; use nothing, a single `-`, or `;`/comma.
+- Discord two-column example uses `- **Key:** value` instead of an em dash separator.
+
+## kuma_kuma.py *w/Claude
+- Fixed `on_command_error` leaking a class repr to users; it now shows `type(error).__name__`.
+- App-command error reports name the command via `qualified_name`, matching the prefix handler.
+- Relocated the `Kuma Kuma` logger display name to module scope so it is set once, not on every reconnect.
+	- The manager key stays `kuma_kuma`, so the hierarchy, child loggers and Sentry capture are unchanged.
+- `_get_trusted` copies the seeded owner IDs instead of aliasing `bot.owner_ids`, so a re-call recomputes cleanly rather than accumulating in place.
+- ini_load: removed the duplicate commented raise and renamed the local `_temp` to `config`.
+- Comment/docstring pass: corrected the `KumaCog` typo, pointed the launch reminder at `Kuma.bash`, and aligned the `is_me` docstring type with its `Union` signature.
+
+## kuma_kuma.py *w/Claude
+- Style pass to match the code analysis: `Optional`/`Union` in parameter lists, annotated locals, ` -- ` asides to em dashes, and `.. note::` fixed.
+	- Added the `<%s.%s>` house prefix with bare `__class__.__name__` to the CommandTree `on_error`, `setup_hook`, `on_command_error` and `on_command_completion` log calls.
+	- `is_running()`/`is_done()` compared with `is True`; bug-history comments trimmed to the invariant.
+	- Imported `SentMessageRecord` under TYPE_CHECKING to annotate the message-cleanup records.
+- Reworked `on_command_error`: logs and replies on CommandNotFound, uses a guard-return flow, and names commands via `qualified_name`.
+- `on_command_completion` now skips Forum/Category channels; the `restart_requested` short-circuit is commented out.
+	- A missing invocation message logs at debug rather than error; it is an expected miss when a command deletes its own message.
+- Updated the `owner_user_id` comment now that `restart` gates on the decorator, not a manual owner check.
+
+## ui.py *w/Claude
+- Added a Components V2 container/paging system to KumaLayoutView.
+- Added `KumaContainer` — a single page inside a view; owns its footer and async build.
+	- `_kuma_prepare` is a run-once template method that calls the overridable `_kuma_populate` and then adds the footer, so subclasses never touch the guard or `super()`.
+	- Added `_footer`/`_paginator_footer`, fluent `add_separator`, and a `_middle_dot` property that falls back to the literal glyph for a cog-less view.
+- Added `NavButton` and `KumaLayoutView` paging: `containers`/`container`/`indx`/`c_length`, `page_turn`, `navigation_row`, `add_containers`, `_kuma_mount_container`.
+- Added `PanelAccess` (public/preview/only_me) mapping an access level onto a view owner via `owner`/`owner_id`.
+- Reworked ownership so cog and owner are optional across KumaLayoutView and KumaView.
+	- interaction_check now handles the non-interactive (no cog), preview (no owner) and public (bot-owned) cases; a failed user check replies with kuma_bleh and auto-deletes.
+- Removed the unused `C` TypeVar and dead imports; reflowed `__all__` one name per line.
+- Style pass: `Optional`/`Union` in parameter lists, annotated locals and `LOGGER`, imperative summaries and parity docstrings on the view callbacks and `GenericButton`.
+
+## kuma_kuma.py *w/Claude
+- Fixed on_command_completion not deleting mention-invoked commands immediately.
+	- Replaced manual prefix set with context.prefix; mention prefixes were never in the set.
+
+## history.py *w/Claude
+- Fixed cursor.rowcount -> cursor.get_cursor().rowcount; asqlite v2.0.0 Cursor doesn't proxy rowcount.
+
+## Sonarr/Radarr cog unification and KumaLayoutView
+
+
+### extensions (submodule)
+- Updated to sonarr_radarr.py v3.0.0 (ArrCog base class, settings unification, error propagation fix).
+
+### ui.py *w/Claude
+- Added KumaLayoutView base class for Components V2 panels.
+
+## ArrPanel rewrite and message cleanup
+
+
+### CHANGELOG.md
+- Added theme for ArrPanel rewrite and message cleanup.
+
+### CLAUDE.md
+- Added Git section: no Co-Authored-By trailers.
+
+### kuma_kuma.py
+- _message_cleanup task loop, close() override, tasks import.
+
+### utils/history.py
+- delete() method and max_entries property.
+
 # Version - 1.0.0 - [331fd34](https://github.com/k8thekat/Kuma_Kuma/commit/331fd34)
 ##Overall
 Update extensions submodule — sonarr_radarr v2.0.0
