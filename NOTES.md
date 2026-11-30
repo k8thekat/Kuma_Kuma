@@ -45,7 +45,7 @@ A second `-#` further along the same line renders as literal text.
 
 They render in any server and in DMs. A server emoji needs the bot (or `@everyone`, for webhooks and interactions) to
 have Use External Emojis outside its own server, so the table moved off Neko Neko Cafe's copies on 2026-11-25. Upload a
-new one as an application emoji, `local_data/tools/discord_cli.py upload-emoji` does it.
+new one as an application emoji, `.local_data/tools/discord_cli.py upload-emoji` does it.
 
 ## Command dispatch
 
@@ -109,7 +109,7 @@ class directly, so it works for both services.
 
 `extensions/__init__.py` auto-discovers by `iter_modules`, so renaming the file was enough. Both
 `SonarrCog` and `RadarrCog` are added in `setup()`. Either cog's credentials can be absent — a
-missing `[SONARR]` or `[RADARR]` section in `local.ini` disables that cog's commands without
+missing `[SONARR]` or `[RADARR]` section in `.local.ini` disables that cog's commands without
 stopping the other.
 
 ## Claude cog (`kuma_claude/`) — settled decisions
@@ -314,7 +314,7 @@ break the mapping they exist for. Held with a file-level `# ruff: noqa: N801, N8
 
 Reddit allows our app about 1,000 calls per 10 minutes and the crawler uses about 560 of them, 94 subreddits at about
 3 calls each every 5 minutes. Anything else on the same credentials has to pace itself, or the crawler gets the 429s.
-`local_data/plans/reddit_ai_tag/classifier_eval/author_probe.py` waits whenever Reddit's remaining count drops below 450.
+`.local_data/plans/reddit_ai_tag/classifier_eval/author_probe.py` waits whenever Reddit's remaining count drops below 450.
 
 ### Reddit strips image metadata
 

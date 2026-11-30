@@ -1,6 +1,6 @@
 [project]
 name = "kuma-kuma"
-version = "1.0.1"
+version = "1.0.2"
 authors = [{ name = "k8thekat", email = "Cadwalladerkatelynn@gmail.com" }]
 description = "Personal Discord bot for developing and testing Discord.py cogs."
 requires-python = ">=3.12"
@@ -47,6 +47,7 @@ async-universalis = { git = "https://github.com/k8thekat/UniversalisAPI_wrapper.
 cc-ampapi = { git = "https://github.com/k8thekat/AMPAPI_Python.git", branch = "developer" }
 gap = { git = "https://github.com/k8thekat/GoogleAPI-python" }
 moogle-intuition = { git = "https://github.com/k8thekat/moogles_intuition", branch = "development" }
+neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.3.1" }
 
 [tool.ruff]
 target-version = "py312"
@@ -111,7 +112,7 @@ venv = ".venv"
 extraPaths = ["/home/kat/gitHub/GoogleAPI-python", "/home/kat/gitHub/a_sonarr_radarr", "/home/kat/gitHub/PixivAPI_Python"]
 typeCheckingMode = "standard"
 pythonVersion = "3.12"
-exclude = ["logs/**", "**/.venv/**", "**/.vscode-server/", "/usr/*", "**/node_modules", "**/__pycache__", "**/.*"]
+exclude = [".logs/**", "**/.venv/**", "**/.vscode-server/", "/usr/*", "**/node_modules", "**/__pycache__", "**/.*"]
 include = [""]
 useLibraryCodeForTypes = true
 reportIncompatibleMethodOverride = false
@@ -122,6 +123,11 @@ packages = []
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "neko-devkit[http,sql]",
+]
 
 [tool.land_check]
 # Her AI-free commits for the root and `extensions/` (CODING_STYLE.md section 0), so `her-line` can tell her lines apart.

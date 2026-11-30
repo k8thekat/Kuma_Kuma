@@ -89,13 +89,14 @@ dmypy.json
 *.sqlite*
 
 # Cache
-cache/
+.cache/
 
 # Logs
-logs/
+.logs/
 
 # Local data
 *local_data/
+.responses/
 
 # --- Kuma_Kuma specific ---
 

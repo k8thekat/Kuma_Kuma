@@ -26,7 +26,7 @@ from __future__ import annotations
 __title__ = "Kuma Kuma"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 __credits__ = "Kuma Kuma Bear"
 
 import argparse
@@ -96,7 +96,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=1, minor=0, revision=1, release_level="development")
+version_info: VersionInfo = VersionInfo(major=1, minor=0, revision=2, release_level="development")
 
 
 DB_FILENAME = "kuma_kuma.sqlite"
@@ -107,7 +107,7 @@ DEFAULT_PREFIX: str = "kuma"
 LOG_TAIL_CHUNK = 16 * 1024
 #: How far back from EOF `LogHandler.parse_log` will search before giving up.
 LOG_TAIL_MAX_BYTES = 4 * 1024 * 1024
-CACHE_DIR: Path = Path(__file__).parent.joinpath("cache")
+CACHE_DIR: Path = Path(__file__).parent.joinpath(".cache")
 DB_PATH: str = CACHE_DIR.joinpath(DB_FILENAME).as_posix()
 LOGGER: logging.Logger = logging.getLogger(__name__)
 # Console display name for the formatter's `%(name)s`; the manager key stays `kuma_kuma` so the
@@ -222,8 +222,8 @@ class LogHandler:
             self.logger.warning("Sentry SDK is Disabled - Flag: %s", local_dev)
         self.webhook_url: str = webhook_url
         self.session = session
-        self.path: Path = Path(__file__).parent.joinpath("logs")
-        self.cur_log: Path = Path(__file__).parent.joinpath("logs/log.log")
+        self.path: Path = Path(__file__).parent.joinpath(".logs")
+        self.cur_log: Path = Path(__file__).parent.joinpath(".logs/log.log")
 
         # Colour goes to the console only. The rotating file stays plain text so
         # `grep` keeps working and `parse_log` does not ship escape bytes into a
@@ -674,8 +674,8 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
 
     @property
     def local_ini(self) -> Path:
-        """Path directly to the local.ini file."""
-        return Path(__file__).parent.joinpath("local.ini")
+        """Path directly to the .local.ini file."""
+        return Path(__file__).parent.joinpath(".local.ini")
 
     @property
     def task_loops(self) -> list[Loop[Any]]:
@@ -1160,7 +1160,7 @@ class KumaConfig:
 
 def ini_load() -> KumaConfig:
     """Parse my local ini file."""
-    _setting_file: Path = Path("./local.ini")
+    _setting_file: Path = Path("./.local.ini")
     if _setting_file.is_file():
         settings: ConfigParser = ConfigParser(converters={"list": lambda setting: [value.strip() for value in setting.split(",")]})
         settings.read(filenames=_setting_file.as_posix())
@@ -1174,7 +1174,7 @@ def ini_load() -> KumaConfig:
                 github_token=settings.get(section="GITHUB", option="token"),
             )
         except Exception as e:
-            msg = "Failed to parse the local.ini"
+            msg = "Failed to parse the .local.ini"
             LOGGER.exception(msg, exc_info=e)
             raise ValueError(msg) from e
     else:

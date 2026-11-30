@@ -85,19 +85,19 @@
 - See about getting the Subreddit's Banner/Icon for the Embed.
 - `check_subreddit` hits the Reddit API via `search_by_name` — expensive, could cache or HEAD `/r/{sub}/about.json`.
 - `normalize_subreddit()` only applied by `add_subreddit`; other commands take raw input.
-- Tag AI images, plan in `local_data/plans/reddit_ai_tag/plan.md`.
+- Tag AI images, plan in `.local_data/plans/reddit_ai_tag/plan.md`.
     - #2 Tag the unlabelled ones. A local model was wrong on about half its tags, Hive caught all of a small test set.
     - #5 Tag by the poster, a username rule and a list of AI authors.
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
 
 ### Pixiv (`extensions/pixiv.py`)
-- #6.3 Check it live once the refresh token is in `local.ini` `[PIXIV]`, plan in `local_data/plans/pixiv_follow/plan.md`.
+- #6.3 Check it live once the refresh token is in `.local.ini` `[PIXIV]`, plan in `.local_data/plans/pixiv_follow/plan.md`.
     - Turn on R-18 in the Pixiv account's settings, or R-18 works are never listed.
     - Sync the command tree for `/pixiv`.
 
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
-- Needs `[SONARR]` and/or `[RADARR]` sections in `local.ini` before commands work.
+- Needs `[SONARR]` and/or `[RADARR]` sections in `.local.ini` before commands work.
 - `ListingPanel` and `SearchPanel` rebuild the whole panel on each page turn; consider paging them through `KumaContainer` pages on `KumaLayoutView` like the Reddit crawler.
 - `a_sonarr_radarr` needs editable install (`pip install -e ~/gitHub/a_sonarr_radarr --no-deps`) before the cog loads.
 - Hub carries `queue` messages — live-updating queue panel possible without Refresh.

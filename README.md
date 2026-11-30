@@ -32,7 +32,7 @@ python3 -m venv .venv
 ```
 
 # Configuration
-Kuma Kuma reads its credentials from a `local.ini` file in the project root:
+Kuma Kuma reads its credentials from a `.local.ini` file in the project root:
 
 ```ini
 [DISCORD]
@@ -88,7 +88,7 @@ See [`extensions/README.MD`](extensions/README.MD) for the public cogs.
     ```bash
     ./Kuma.bash
     ```
-- Command invocations are auto-deleted after a timeout, command errors are DM'd to the owner (long tracebacks are uploaded to [mystb.in](https://mystb.in)), and logs rotate nightly in `logs/`.
+- Command invocations are auto-deleted after a timeout, command errors are DM'd to the owner (long tracebacks are uploaded to [mystb.in](https://mystb.in)), and logs rotate nightly in `.logs/`.
 
 # Project Layout
 | Path | Description |

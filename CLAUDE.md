@@ -175,7 +175,6 @@ report. `voice_pins` in `[tool.land_check]` holds the two pins, so it can tell h
   `pyproject.toml` points it at `kuma_kuma.py` for the version.
 - It only writes a new block when the version in `kuma_kuma.py` changes. A commit pushed while the version stays the
   same waits for the next bump.
-- The numbered TODO index is `local_data/plans/TODO_index.md`, finished plans go in `local_data/plans/finished/`.
-  `local_data/` keeps its old name until Kuma moves to `neko_devkit`.
+- The numbered TODO index is `.local_data/plans/TODO_index.md`, finished plans go in `.local_data/plans/finished/`.
 - Both repos are stage-only unless she says to commit, and the extensions submodule commits first. The parent then
   stages `extensions` to bump it.
