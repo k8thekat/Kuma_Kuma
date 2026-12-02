@@ -1,3 +1,54 @@
+# Version - 1.0.2 - [111f321](https://github.com/k8thekat/Kuma_Kuma/commit/111f321)
+## License metadata
+- *Claude AI-Assisted*
+
+### pyproject.toml
+- Updated `license` to the SPDX string `GPL-3.0-or-later`.
+	- setuptools drops the table form on 2027-02-18.
+- Added `license-files`.
+- Raised the `setuptools` minimum to `77.0`.
+
+## neko_devkit move
+- *Claude AI-Assisted*
+- Bumped the extensions submodule for the `.local.ini` rename.
+
+### kuma_kuma.py
+- Moved the cache, logs and ini to their dot names.
+- Bumped the version to 1.0.2.
+
+### pyproject.toml
+- Added neko_devkit v0.3.1 as a dev dependency.
+- Updated the pyright exclude to `.logs/`.
+- Bumped the version to 1.0.2.
+
+### uv.lock
+- Locked neko_devkit v0.3.1.
+- Bumped the version to 1.0.2.
+
+### .gitignore
+- Ignored `.cache/`, `.logs/` and `.responses/`.
+
+### .vscode/tasks.json
+- Switched the docstring tasks to `neko-docstring-attrs`.
+
+### resources/numpy_templates/docstring_attrs.py
+- Removed it, neko_devkit has the same script.
+
+### _responses/response.json
+- Stopped tracking it, `.responses/` is ignored.
+
+### README.md
+- Updated the log folder to `.logs/`.
+
+### CLAUDE.md
+- Updated the plans folder to `.local_data/`.
+
+### NOTES.md
+- Updated the paths to their dot names.
+
+### TODO.md
+- Updated the paths to their dot names.
+
 # Version - 1.0.1 - [a66037d](https://github.com/k8thekat/Kuma_Kuma/commit/a66037d)
 ## Sonarr/Radarr emoji
 - *Claude AI-Assisted*
