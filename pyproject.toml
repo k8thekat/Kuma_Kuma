@@ -4,7 +4,8 @@ version = "1.0.2"
 authors = [{ name = "k8thekat", email = "Cadwalladerkatelynn@gmail.com" }]
 description = "Personal Discord bot for developing and testing Discord.py cogs."
 requires-python = ">=3.12"
-license = { file = "COPYING" }
+license = "GPL-3.0-or-later"
+license-files = ["COPYING"]
 dependencies = [
     "aiofiles",
     "aiohttp",
@@ -121,7 +122,7 @@ reportIncompatibleMethodOverride = false
 packages = []
 
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [dependency-groups]
