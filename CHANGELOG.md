@@ -1,3 +1,22 @@
+# Version - 1.1.2 - [886fc59](https://github.com/k8thekat/Kuma_Kuma/commit/886fc59)
+## Command check replies
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the Moderator permission checks.
+
+### kuma_kuma.py
+- Added a reply for a command a check refused, with the reason.
+	- A refused command is logged as a warning and is no longer reported as an error.
+- Bumped the version to `1.1.2`.
+
+### _types.py
+- Removed two unused imports.
+
+### TODO.md
+- Updated the Moderator, Hints, Housing and Reddit entries.
+
+### NOTES.md
+- Updated the settings heading to the `moderator_settings` name.
+
 # Version - 1.1.1 - [90eb20d](https://github.com/k8thekat/Kuma_Kuma/commit/90eb20d)
 ## Crawler metrics pruning
 - *Claude AI-Assisted*
