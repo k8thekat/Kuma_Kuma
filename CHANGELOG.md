@@ -1,3 +1,20 @@
+# Version - 1.1.1 - [90eb20d](https://github.com/k8thekat/Kuma_Kuma/commit/90eb20d)
+## Crawler metrics pruning
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the crawler metrics pruning.
+
+### kuma_kuma.py
+- Bumped the version to `1.1.1`.
+
+### TODO.md
+- Updated the Pixiv entry.
+
+## Danbooru artist names
+- *Claude AI-Assisted*
+
+### danbooru.py
+- Added `artist_names()` to turn a post's artist tags into names.
+
 # Version - 1.1.0 - [5f258e0](https://github.com/k8thekat/Kuma_Kuma/commit/5f258e0)
 ## Help panel close button
 - *Claude AI-Assisted*
