@@ -1,3 +1,37 @@
+# Version - 1.1.0 - [5f258e0](https://github.com/k8thekat/Kuma_Kuma/commit/5f258e0)
+## Help panel close button
+- *Claude AI-Assisted*
+
+### help.py
+- Added `HelpCloseButton` to delete a help panel.
+- Added the button under `KumaHelpPanel` and `KumaCommandPanel`.
+- Added the asker check to `KumaCommandPanel`, it had no buttons before.
+
+## AI image detectors and Danbooru lookup
+- *Claude AI-Assisted*
+
+### ai_detect.py
+- Added `Detector` with `HiveDetector`, `SightengineDetector` and `ClaudeDetector`.
+	- `check()` returns a `DetectorVerdict` and never raises for a failed request.
+- Added `DetectorChain`, a cheap screen first and then a detector to confirm.
+- Added `load_chain()` and `load_detectors()` to build them from `.local.ini`.
+- Added `second_opinion()` to ask each detector until one answers.
+
+### danbooru.py
+- Added `Danbooru` with `find_source()` to find an image on Danbooru by picture.
+- Added `load_danbooru()` to build it from `.local.ini`.
+
+### _types.py
+- Added `DetectorVerdict` and the Hive, Sightengine and Danbooru response types.
+
+### kuma_kuma.py
+- Bumped the version to `1.1.0`.
+- Updated the logging to hide the `httpx` request lines.
+	- The Anthropic client logged one for each image it checked.
+
+### TODO.md
+- Updated the AI tag entries and added the Danbooru lookup.
+
 # Version - 1.0.2 - [111f321](https://github.com/k8thekat/Kuma_Kuma/commit/111f321)
 ## License metadata
 - *Claude AI-Assisted*
