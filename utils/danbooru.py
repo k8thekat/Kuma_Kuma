@@ -28,12 +28,13 @@ import aiohttp
 if TYPE_CHECKING:
     from configparser import ConfigParser
 
-    from ._types import DanbooruMatch
+    from ._types import DanbooruMatch, DanbooruPost
 
 __all__ = (
     "DANBOORU_URL",
     "MATCH_SCORE",
     "Danbooru",
+    "artist_names",
     "load_danbooru",
 )
 
@@ -133,6 +134,25 @@ class Danbooru:
         if closest is None or closest["score"] < self.match:
             return None
         return closest
+
+
+def artist_names(*, post: DanbooruPost) -> list[str]:
+    """The artists of a post as names we can show.
+
+    Danbooru joins several artists with a space, and the words of a single name with an underscore.
+
+    Parameters
+    ----------
+    post : :class:`DanbooruPost`
+        The post, eg. the `post` of a :class:`DanbooruMatch`.
+
+    Returns
+    -------
+    :class:`list[str]`
+        A name per artist, eg. `kurenaiz_(kuayrenaiz)` reads `kurenaiz (kuayrenaiz)`. Empty when Danbooru lists no artist.
+
+    """
+    return [name.replace("_", " ") for name in post["tag_string_artist"].split()]
 
 
 def load_danbooru(*, settings: ConfigParser, session: aiohttp.ClientSession) -> Optional[Danbooru]:
