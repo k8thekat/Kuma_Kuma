@@ -96,9 +96,8 @@
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
 
 ### Pixiv (`extensions/pixiv.py`)
-- #6.3 Check it live once the refresh token is in `.local.ini` `[PIXIV]`, plan in `.local_data/plans/pixiv_follow/plan.md`.
-    - Turn on R-18 in the Pixiv account's settings, or R-18 works are never listed.
-    - Sync the command tree for `/pixiv`.
+- #6.3 Follow an artist with `/pixiv add` and check the first post, plan in `.local_data/plans/pixiv_follow/plan.md`.
+    - Check an R-18 work only reaches an age-restricted channel.
 
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
