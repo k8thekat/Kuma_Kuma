@@ -1,3 +1,14 @@
+# Version - 1.1.3 - [507c9f1](https://github.com/k8thekat/Kuma_Kuma/commit/507c9f1)
+## Sonarr and Radarr cold start
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the Sonarr and Radarr cold start fix.
+
+### kuma_kuma.py
+- Bumped the version to `1.1.3`.
+
+### TODO.md
+- Added the wrapper timeout idea to the Sonarr / Radarr entries.
+
 # Version - 1.1.2 - [886fc59](https://github.com/k8thekat/Kuma_Kuma/commit/886fc59)
 ## Command check replies
 - *Claude AI-Assisted*
