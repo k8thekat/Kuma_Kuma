@@ -236,6 +236,25 @@ class HelpSection:
 
 
 # region --- Panels ---
+class HelpCloseButton(discord.ui.Button[discord.ui.LayoutView]):
+    """Button that deletes the help panel it sits under."""
+
+    def __init__(self) -> None:
+        super().__init__(label="Close", style=discord.ButtonStyle.danger)
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        """Delete the panel's message. The panel's `interaction_check` already turned away anyone but the asker."""
+        await interaction.response.defer()
+        try:
+            await interaction.delete_original_response()
+        except discord.HTTPException as e:
+            LOGGER.warning("<%s.%s> | Failed to delete the help panel. | Error: %s", __class__.__name__, "callback", e)
+            return
+
+        if self.view is not None:
+            self.view.stop()
+
+
 class HelpSelect(discord.ui.Select["KumaHelpPanel"]):
     """Select for jumping between cogs without running `help` again."""
 
@@ -330,8 +349,11 @@ class KumaHelpPanel(discord.ui.LayoutView):
         # Navigation goes outside the container, it acts on the panel instead of being part of it
         if sections:
             self.add_item(discord.ui.ActionRow(HelpSelect(sections=sections, selected=selected)))
+        buttons: discord.ui.ActionRow[KumaHelpPanel] = discord.ui.ActionRow()
         if self.focus is not None:
-            self.add_item(discord.ui.ActionRow(HelpHomeButton()))
+            buttons.add_item(HelpHomeButton())
+        buttons.add_item(HelpCloseButton())
+        self.add_item(buttons)
 
     def _header(self, *, title: str, blurb: str) -> discord.ui.Section:
         return discord.ui.Section(
@@ -456,9 +478,11 @@ class KumaCommandPanel(discord.ui.LayoutView):
         *,
         command: commands.Command[Any, ..., Any],
         subcommands: Sequence[HelpEntry],
+        user_id: int,
         media: PanelMedia = UPLOADED_MEDIA,
     ) -> None:
         super().__init__(timeout=HELP_TIMEOUT)
+        self.user_id: int = user_id
         self.media_names: tuple[str, ...] = (THUMBNAIL_NAME,)
 
         container: discord.ui.Container = discord.ui.Container(accent_colour=discord.Color.og_blurple())
@@ -500,6 +524,17 @@ class KumaCommandPanel(discord.ui.LayoutView):
             )
 
         self.add_item(container)
+        self.add_item(discord.ui.ActionRow(HelpCloseButton()))
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        """Reject anyone but the person who asked for help."""
+        if interaction.user.id != self.user_id:
+            await interaction.response.send_message(
+                content=f"That panel isn't yours! Ask me for your own. {KumaEmojiTable.kuma_shrug}",
+                ephemeral=True,
+            )
+            return False
+        return True
 
 
 # endregion
@@ -693,7 +728,7 @@ class KumaHelpCommand(commands.HelpCommand):
 
     async def send_command_help(self, command: commands.Command[Any, ..., Any], /) -> None:
         """Render a single command's detail."""
-        await self._send(KumaCommandPanel(command=command, subcommands=()))
+        await self._send(KumaCommandPanel(command=command, subcommands=(), user_id=self.context.author.id))
 
     async def send_group_help(self, group: commands.Group[Any, ..., Any], /) -> None:
         """Render a group's detail, listing the subcommands the invoker can run."""
@@ -702,6 +737,7 @@ class KumaHelpCommand(commands.HelpCommand):
             KumaCommandPanel(
                 command=group,
                 subcommands=[self._entry(command) for command in usable],
+                user_id=self.context.author.id,
             ),
         )
 
