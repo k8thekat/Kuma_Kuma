@@ -86,8 +86,13 @@
 - `check_subreddit` hits the Reddit API via `search_by_name` — expensive, could cache or HEAD `/r/{sub}/about.json`.
 - `normalize_subreddit()` only applied by `add_subreddit`; other commands take raw input.
 - Tag AI images, plan in `.local_data/plans/reddit_ai_tag/plan.md`.
-    - #2 Tag the unlabelled ones. A local model was wrong on about half its tags, Hive caught all of a small test set.
+    - #2 Tag the unlabelled ones. A ready-made local model was wrong on about half its tags, Hive caught all of a small test set.
+        - #2.4 A classifier trained on anime art catches 82% of flair-AI posts, and is still wrong on half its tags by itself.
+        - #2.5 Layer it: flair, subreddit, the classifier, the poster, then Hive or Sightengine for what is left.
+        - #2.7 Save a successful Sightengine answer into `.responses/`, only the failure is there.
+        - #2.7 Look over the `image_report` table after a week: what it cost, how many posts were tagged, how many by poster.
     - #5 Tag by the poster, a username rule and a list of AI authors.
+- #9 Check a post that shows Danbooru's original in Discord. If the image is missing, set `use_original = false` under `[DANBOORU]`.
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
 
 ### Pixiv (`extensions/pixiv.py`)

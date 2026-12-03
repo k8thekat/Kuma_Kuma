@@ -26,7 +26,7 @@ from __future__ import annotations
 __title__ = "Kuma Kuma"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "1.0.2"
+__version__ = "1.1.0"
 __credits__ = "Kuma Kuma Bear"
 
 import argparse
@@ -96,7 +96,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=1, minor=0, revision=2, release_level="development")
+version_info: VersionInfo = VersionInfo(major=1, minor=1, revision=0, release_level="development")
 
 
 DB_FILENAME = "kuma_kuma.sqlite"
@@ -249,6 +249,8 @@ class LogHandler:
         )
         self.logger.setLevel(level=level)
         logging.getLogger("discord.client").addFilter(_DiscordReconnectFilter())
+        # The Anthropic client logs every request it makes through `httpx`, we only want to hear about a problem.
+        logging.getLogger("httpx").setLevel(level=logging.WARNING)
 
     def _tail_entries(self, entries: int, *, levels: Optional[frozenset[str]], max_bytes: int) -> list[str]:
         """Read backwards from EOF until ``entries`` matching records are in hand.
