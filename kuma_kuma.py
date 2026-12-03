@@ -26,7 +26,7 @@ from __future__ import annotations
 __title__ = "Kuma Kuma"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 __credits__ = "Kuma Kuma Bear"
 
 import argparse
@@ -96,7 +96,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=1, minor=1, revision=1, release_level="development")
+version_info: VersionInfo = VersionInfo(major=1, minor=1, revision=2, release_level="development")
 
 
 DB_FILENAME = "kuma_kuma.sqlite"
@@ -932,6 +932,23 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
             )
             await context.send(
                 content=f"I can't run the command `{context.message.content}` as it doesn't exist! {self.emoji_table.kuma_crying}",
+                ephemeral=True,
+                delete_after=30,
+            )
+            return
+        # A check said no, eg. a missing permission, an owner only command or a command that only runs in a server.
+        # That's the check doing its job, so we tell the user why and skip the error report.
+        if context.command is not None and isinstance(error, commands.CheckFailure):
+            LOGGER.warning(
+                "<%s.%s> | A check stopped a command. | Command: %s | User: %s | Reason: %s",
+                __class__.__name__,
+                "on_command_error",
+                context.command.qualified_name,
+                context.author,
+                error,
+            )
+            await context.send(
+                content=f"> You can't use `{context.command.qualified_name}` here. {error} {self.emoji_table.kuma_pout}",
                 ephemeral=True,
                 delete_after=30,
             )

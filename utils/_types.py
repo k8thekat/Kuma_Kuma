@@ -20,7 +20,7 @@ Software Foundation, 51 Franklin Street - Fifth Floor, Boston, MA
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, NotRequired, Optional, TypedDict, Union, Unpack
+from typing import TYPE_CHECKING, Any, NotRequired, Optional, TypedDict, Union
 
 if TYPE_CHECKING:
     import datetime
@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 
     from .cog import KumaCog
     from .embeds import KumaEmbed
-    from .ui import KumaContainer, KumaLayoutView, KumaView
+    from .ui import KumaContainer, KumaView
 
     EmojiInput = Union[str, discord.Emoji, discord.PartialEmoji]
     EmojiFollowup = Union[EmojiInput, Sequence[EmojiInput]]

@@ -10,7 +10,6 @@
     - Needs the Sentry API token/scope decided first.
 - Decide whether the no-abbreviations rule applies repo-wide. `conn` and `row` are kept as established pattern.
 - Pick one docstring mood convention (`"Get the…"` vs `"Set the…"` vs `"Returns…"`) before the next big pass.
-- `moderator.clear` and `moderator.who_is` carry dead `@app_commands.default_permissions` — make them hybrid or gate with a real check.
 - Decide whether `extensions/private/` should be held to `ruff` standard or excluded explicitly.
 
 ## Modules
@@ -45,7 +44,7 @@
 
 ### Hints (`extensions/hints.py`)
 - `HINTS_PER_PAGE` is 8 — nine items hit 38 of the 40-component CV2 cap.
-- No cog declares `__hints__` yet. First planned: on `/settings`, telling admins their options live under `/preferences`.
+- No cog declares `__hints__` yet. First planned: on `/moderator_settings`, telling admins their options live under `/preferences`.
 
 ### Preferences (`extensions/preferences.py`)
 - `PreferencesPanel` is CV2 — replies cannot carry `content` or `embeds`.
@@ -57,7 +56,6 @@
 
 ### Housing (`extensions/private/housing.py`)
 - Untested against Discord — thread-swap fix is the one that matters.
-- `?parse` is a no-op on an already-rebuilt thread; should say so when there's nothing to re-parse.
 - Forum matched by name (`house-hunting`) and family role ID is a class attribute — move to settings table.
 - The `?` commands are an if-chain; docstring already calls for a mapping.
 
@@ -67,11 +65,9 @@
 - `AutoModEmbed` lives in `moderator.py` — move to `utils/embeds.py` if AutoMod needs to report escalations.
 
 ### Moderator (`extensions/moderator.py`)
-- `guild_settings` on the class is `dict[int, ModeratorSettings]` — type object assigned as value, nothing reads it. Annotate and use, or drop.
 - `ModeratorSettingsPanel` is CV2 — replies cannot carry `content` or `embeds`.
 - Add a function to start and stop `self.bot.task_loops`.
-- Change `settings` command to `moderator_settings`.
-- Consider making remaining interactions ephemeral — most already are, but the `settings` group invoke itself is not.
+- Sync the command tree for `/moderator_settings`, and check its panel and `set` in Discord.
 
 ### Gatekeeper (`extensions/gatekeeper.py`)
 - Take Announcements channel that @role and pass into the Server Console for each server.
@@ -84,7 +80,6 @@
     - Store last 50/60 Embeds? Use Title for listings?
 - See about getting the Subreddit's Banner/Icon for the Embed.
 - `check_subreddit` hits the Reddit API via `search_by_name` — expensive, could cache or HEAD `/r/{sub}/about.json`.
-- `normalize_subreddit()` only applied by `add_subreddit`; other commands take raw input.
 - Tag AI images, plan in `.local_data/plans/reddit_ai_tag/plan.md`.
     - #2 Tag the unlabelled ones. A ready-made local model was wrong on about half its tags, Hive caught all of a small test set.
         - #2.4 A classifier trained on anime art catches 82% of flair-AI posts, and is still wrong on half its tags by itself.

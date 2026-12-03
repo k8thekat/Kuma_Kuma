@@ -269,7 +269,7 @@ Custom IDs encode the hint key so they cannot be pre-registered. `/hints` is che
 
 ## Preferences (`extensions/preferences.py`)
 
-### `/settings` and `/preferences` cannot be merged
+### `/moderator_settings` and `/preferences` cannot be merged
 
 Discord applies `default_permissions` per top-level command and it cannot vary by subcommand, so
 admin+guild-only and open+DM-capable are unsatisfiable under one parent.
