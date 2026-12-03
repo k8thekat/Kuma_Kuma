@@ -96,6 +96,7 @@
 
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)
 - Try TVDB for movie ID to search Sonarr — Radarr's lookup accepts `imdb:tt…` terms, likely the better bridge.
+- #15 The cog gives every request 90 seconds so a cold library call can finish. A timeout on the wrapper's `library()` alone would be tidier.
 - Needs `[SONARR]` and/or `[RADARR]` sections in `.local.ini` before commands work.
 - `ListingPanel` and `SearchPanel` rebuild the whole panel on each page turn; consider paging them through `KumaContainer` pages on `KumaLayoutView` like the Reddit crawler.
 - `a_sonarr_radarr` needs editable install (`pip install -e ~/gitHub/a_sonarr_radarr --no-deps`) before the cog loads.
