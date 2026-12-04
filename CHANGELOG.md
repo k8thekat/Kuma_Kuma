@@ -1,3 +1,17 @@
+# Version - 1.1.4 - [7ca9831](https://github.com/k8thekat/Kuma_Kuma/commit/7ca9831)
+## Sonarr and Radarr icons
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the Sonarr and Radarr icons and type cleanup.
+
+### utils/cog.py
+- Added the 14 `arr_` icons and the Sonarr and Radarr logos to `KumaEmojiTable`.
+
+### kuma_kuma.py
+- Bumped the version to `1.1.4`.
+
+### TODO.md
+- Updated the Sonarr / Radarr icon entry, the icons are in.
+
 # Version - 1.1.3 - [507c9f1](https://github.com/k8thekat/Kuma_Kuma/commit/507c9f1)
 ## Sonarr and Radarr cold start
 - *Claude AI-Assisted*
