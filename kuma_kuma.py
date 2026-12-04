@@ -26,7 +26,7 @@ from __future__ import annotations
 __title__ = "Kuma Kuma"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "1.1.3"
+__version__ = "1.1.4"
 __credits__ = "Kuma Kuma Bear"
 
 import argparse
@@ -96,7 +96,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=1, minor=1, revision=3, release_level="development")
+version_info: VersionInfo = VersionInfo(major=1, minor=1, revision=4, release_level="development")
 
 
 DB_FILENAME = "kuma_kuma.sqlite"

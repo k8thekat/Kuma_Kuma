@@ -102,8 +102,7 @@
 - `a_sonarr_radarr` needs editable install (`pip install -e ~/gitHub/a_sonarr_radarr --no-deps`) before the cog loads.
 - Hub carries `queue` messages — live-updating queue panel possible without Refresh.
 - Episode-level commands modelled but not exposed — tracked in the wrapper's own `TODO.md`.
-- Use the icons in `resources/arr_emoji/` for the panel buttons and status markers. Upload them as application emojis
-  and add them to `KumaEmojiTable` first.
+- #17 Check the icons in Discord: the buttons, the status dots, the bookmark and the quality and folder selects.
 
 ### Diablo 4 (`extensions/diablo4.py`)
 - Paginated inventory browser with filtering and comparison (currently a flat list, capped at 25).

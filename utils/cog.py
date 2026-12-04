@@ -202,6 +202,23 @@ class KumaEmojiTable:
     kuma_pout: str = "<:kuma_pout:1455428840540340391>"
     kuma_head_clench: str = "<:kuma_head_clench:1455428827005059144>"
     ai_tag: str = "<:ai_tag:1575224383302008832>"
+    # Sonarr and Radarr's own icons, from `resources/arr_emoji/`.
+    arr_add: str = "<:arr_add:1578194703034351656>"
+    arr_continuing: str = "<:arr_continuing:1578194710806401126>"
+    arr_disk: str = "<:arr_disk:1578194725431935206>"
+    arr_download: str = "<:arr_download:1578194734810398780>"
+    arr_ended: str = "<:arr_ended:1578194744130019431>"
+    arr_folder: str = "<:arr_folder:1578194753454080102>"
+    arr_missing: str = "<:arr_missing:1578194761393643581>"
+    arr_monitored: str = "<:arr_monitored:1578194769065287840>"
+    arr_quality: str = "<:arr_quality:1578194776401117186>"
+    arr_refresh: str = "<:arr_refresh:1578194784114319424>"
+    arr_remove: str = "<:arr_remove:1578194791718584393>"
+    arr_search: str = "<:arr_search:1578194799608074361>"
+    arr_unmonitored: str = "<:arr_unmonitored:1578194807698755624>"
+    arr_upcoming: str = "<:arr_upcoming:1578194815290450123>"
+    sonarr_logo: str = "<:sonarr_logo:1578194823360413736>"
+    radarr_logo: str = "<:radarr_logo:1578194831044247684>"
 
     @classmethod
     def get_emoji(cls, name: str) -> Optional[str]:
