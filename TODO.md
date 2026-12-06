@@ -112,10 +112,10 @@
 - Roll quality comparison and best-in-slot tracking across saved items.
 - Affix search — find saved items matching a stat filter.
 
-### Google Keep (`extensions/private/gkeep.py`)
-- Built on the `gap` package (`KeepServicePersonal`), not `gkeepapi`; the cog loads but stays inert until `/keep_setup` stores credentials, and blocking calls are already wrapped in `asyncio.to_thread`.
-- Commands so far: `keep_setup` (master-token modal + persistence) and `keep_list`. Still to add: create note, append to note, delete/archive, checklist support.
-- Labels: no handling yet - map to command groups or filters.
+### Grocery (`extensions/private/grocery/`)
+- Map the person tags to people: E is Elliot, J is Jewell, K is Kat, S is Sammy (#18f).
+- Put `walking_order` in `layout.json` into the order we walk the Issaquah store.
+- Trim `recipes.json`, and add the dinners from the Keep note "Dinner idea's" with their ingredients.
 
 ### Utility (`extensions/utility.py`)
 - GitHub issue attachment links expire in ~a day (Discord signs CDN URLs). Making them durable means re-hosting the bytes.
