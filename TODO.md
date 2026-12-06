@@ -67,7 +67,6 @@
 ### Moderator (`extensions/moderator.py`)
 - `ModeratorSettingsPanel` is CV2 — replies cannot carry `content` or `embeds`.
 - Add a function to start and stop `self.bot.task_loops`.
-- Sync the command tree for `/moderator_settings`, and check its panel and `set` in Discord.
 
 ### Gatekeeper (`extensions/gatekeeper.py`)
 - Take Announcements channel that @role and pass into the Server Console for each server.
@@ -102,7 +101,6 @@
 - `a_sonarr_radarr` needs editable install (`pip install -e ~/gitHub/a_sonarr_radarr --no-deps`) before the cog loads.
 - Hub carries `queue` messages — live-updating queue panel possible without Refresh.
 - Episode-level commands modelled but not exposed — tracked in the wrapper's own `TODO.md`.
-- #17 Check the icons in Discord: the buttons, the status dots, the bookmark and the quality and folder selects.
 
 ### Diablo 4 (`extensions/diablo4.py`)
 - Paginated inventory browser with filtering and comparison (currently a flat list, capped at 25).
