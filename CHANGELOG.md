@@ -1,3 +1,16 @@
+# Version - 1.2.0 - [83f47da](https://github.com/k8thekat/Kuma_Kuma/commit/83f47da)
+## Grocery list sort
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the grocery cog.
+- Bumped the version to `1.2.0`.
+
+### kuma_kuma.py
+- Bumped `__version__` and `version_info` to 1.2.0.
+
+### TODO.md
+- Added the Grocery items.
+- Removed the Google Keep items, the cog is gone.
+
 # Version - 1.1.4 - [7ca9831](https://github.com/k8thekat/Kuma_Kuma/commit/7ca9831)
 ## Sonarr and Radarr icons
 - *Claude AI-Assisted*
