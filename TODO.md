@@ -90,7 +90,7 @@
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
 
 ### Pixiv (`extensions/pixiv.py`)
-- #6.3 Follow an artist with `/pixiv add` and check the first post, plan in `.local_data/plans/pixiv_follow/plan.md`.
+- #6.3 Check the first post from a followed artist (ふわり, illusts), plan in `.local_data/plans/pixiv_follow/plan.md`.
     - Check an R-18 work only reaches an age-restricted channel.
 
 ### Sonarr / Radarr (`extensions/sonarr_radarr.py`)

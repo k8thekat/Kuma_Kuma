@@ -334,3 +334,8 @@ A work with `x_restrict` above 0 skips a webhook whose channel isn't age-restric
 cached, so a channel changed after `pixiv webhook add` is still caught. Pixiv itself only lists R-18 works when the
 account has R-18 turned on.
 
+### An artist without a webhook is unlinked
+
+`/pixiv add` without a webhook keeps the artist with both webhook columns empty, and the crawl skips them. `/pixiv move`
+links them and starts from their newest work, so linking an artist doesn't flood the channel.
+

@@ -73,6 +73,7 @@ See [`extensions/README.MD`](extensions/README.MD) for the public cogs.
 | `ffxiv` | FFXIV item lookup, marketboard data, and watch lists via my [moogles_intuition](https://github.com/k8thekat/moogles_intuition) library. |
 | `gatekeeper` | CubeCoders AMP server management and whitelisting (Minecraft, etc.). |
 | `moderator` | Moderation utilities — `who_is`, `clear`, `trust`, per-guild `prefixes`, `sync`, and spam-message tracking. |
+| `pixiv` | Follows Pixiv artists and posts their new illusts and manga through webhooks, R-18 only to age-restricted channels. |
 | `reddit` | Subreddit image crawler with duplicate-hash detection, posting via webhooks. |
 | `repl_cog` | In-Discord Python REPL and eval sessions for development. |
 | `sonarr_radarr` | Sonarr and Radarr media management — browse, search, add, remove, and monitor series/movies via [a_sonarr_radarr](https://github.com/k8thekat/a_sonarr_radarr). |
