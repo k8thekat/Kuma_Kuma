@@ -1,3 +1,15 @@
+# Version - 1.2.1 - [dcbf1c1](https://github.com/k8thekat/Kuma_Kuma/commit/dcbf1c1)
+## Pixiv add without a webhook
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for `/pixiv add` without a webhook.
+- Bumped the version to `1.2.1`.
+
+### kuma_kuma.py
+- Bumped `__version__` and `version_info` to 1.2.1.
+
+### TODO.md
+- Removed the moderator settings and Sonarr icon checks, both done.
+
 # Version - 1.2.0 - [83f47da](https://github.com/k8thekat/Kuma_Kuma/commit/83f47da)
 ## Grocery list sort
 - *Claude AI-Assisted*
