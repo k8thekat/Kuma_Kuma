@@ -1,3 +1,36 @@
+# Version - 1.3.0 - [e13fc21](https://github.com/k8thekat/Kuma_Kuma/commit/e13fc21)
+## Recipes in Discord
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the recipe commands.
+- Bumped the version to `1.3.0`.
+
+### kuma_kuma.py
+- Bumped `__version__` and `version_info` to 1.3.0.
+
+## gap rename
+- *Claude AI-Assisted*
+
+### pyproject.toml
+- Renamed the `gap` dependency to `googleapi-python[personal]`, its new distribution name.
+	- It still imports as `gap`. The `personal` extra brings `gpsoauth` for the grocery cog's Keep connection.
+- Changed its source to the local checkout, editable, the way the venv already installs it.
+	- GitHub's default branch doesn't have the rename yet.
+
+### uv.lock
+- Updated for the new name and the `personal` extra.
+
+## Pixiv docs
+- *Claude AI-Assisted*
+
+### README.md
+- Added the `pixiv` cog to the cog table.
+
+### NOTES.md
+- Added a note on artists without a webhook.
+
+### TODO.md
+- Updated the Pixiv item to the first post check.
+
 # Version - 1.2.1 - [dcbf1c1](https://github.com/k8thekat/Kuma_Kuma/commit/dcbf1c1)
 ## Pixiv add without a webhook
 - *Claude AI-Assisted*
