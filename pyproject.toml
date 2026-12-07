@@ -34,7 +34,7 @@ dependencies = [
     "a-sonarr-radarr",
     "async-universalis",
     "cc-ampapi",
-    "gap",
+    "googleapi-python[personal]",
     "moogle-intuition",
 ]
 
@@ -46,7 +46,7 @@ a-sonarr-radarr = { git = "https://github.com/k8thekat/a_sonarr_radarr.git" }
 async-garlandtools = { git = "https://github.com/k8thekat/GarlandToolsAPI_wrapper.git", branch = "development" }
 async-universalis = { git = "https://github.com/k8thekat/UniversalisAPI_wrapper.git" }
 cc-ampapi = { git = "https://github.com/k8thekat/AMPAPI_Python.git", branch = "developer" }
-gap = { git = "https://github.com/k8thekat/GoogleAPI-python" }
+googleapi-python = { path = "../GoogleAPI-python", editable = true }
 moogle-intuition = { git = "https://github.com/k8thekat/moogles_intuition", branch = "development" }
 neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.3.1" }
 
@@ -108,7 +108,7 @@ parametrize-names-type = "tuple"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-# gap (GoogleAPI-python) is an editable git install; pyright's static resolver
+# googleapi-python (imported as `gap`) is an editable install of the local checkout; pyright's static resolver
 # does not follow .pth-based editable installs, so the source root is listed here.
 extraPaths = ["/home/kat/gitHub/GoogleAPI-python", "/home/kat/gitHub/a_sonarr_radarr", "/home/kat/gitHub/PixivAPI_Python"]
 typeCheckingMode = "standard"
