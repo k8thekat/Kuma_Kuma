@@ -1,3 +1,12 @@
+# Version - 1.4.0 - [c714269](https://github.com/k8thekat/Kuma_Kuma/commit/c714269)
+## Grocery item history
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the grocery item history and the search fix.
+- Bumped the version to `1.4.0`.
+
+### kuma_kuma.py
+- Bumped `__version__` and `version_info` to 1.4.0.
+
 # Version - 1.3.0 - [e13fc21](https://github.com/k8thekat/Kuma_Kuma/commit/e13fc21)
 ## Recipes in Discord
 - *Claude AI-Assisted*
