@@ -12,6 +12,13 @@
 - Pick one docstring mood convention (`"Get the…"` vs `"Set the…"` vs `"Returns…"`) before the next big pass.
 - Decide whether `extensions/private/` should be held to `ruff` standard or excluded explicitly.
 
+## Dependencies (`pyproject.toml`)
+- #25 `moogle-intuition` is installed from the local checkout in the venv only, so `uv sync` puts back the broken `development` commit.
+    - The committed branch imports `FishingDataPartial`, which only the uncommitted moogles_intuition batch has.
+    - Either commit and push that batch, or pin `{ path = "../moogles_intuition", editable = true }` and add the path to pyright's `extraPaths`.
+- #27 `a-sonarr-radarr` is pinned to the git `main` branch (1.1.0.dev0, no `Episode`), so `uv sync` replaces the editable install and `sonarr_radarr` fails to import.
+    - Pin `{ path = "../a_sonarr_radarr", editable = true }` like `googleapi-python`.
+
 ## Modules
 
 ### Claude (`kuma_claude/`)
@@ -69,6 +76,7 @@
 - Add a function to start and stop `self.bot.task_loops`.
 
 ### Gatekeeper (`extensions/gatekeeper.py`)
+- #28.4 The status and chat loops are commented out in `cog_load`, and have bugs to fix before they run again.
 - Take Announcements channel that @role and pass into the Server Console for each server.
 - Notification when server is online.
 

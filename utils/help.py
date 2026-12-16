@@ -40,6 +40,8 @@ LOGGER: logging.Logger = logging.getLogger(__name__)
 
 # Inactivity timeout for a help panel, in seconds.
 HELP_TIMEOUT: float = 180.0
+# The line a timed out panel ends with, in place of its controls.
+EXPIRED_LINE: str = f"-# This panel has timed out. Ask me again for a fresh one. {KumaEmojiTable.kuma_shrug}"
 # Commands listed per cog before the rest are summed up as a count.
 ENTRIES_PER_SECTION: int = 12
 # Discord allows 25 options on a select, so any cog past that can't be picked.
@@ -200,6 +202,32 @@ def media_from(message: Optional[discord.Message], *, needed: Iterable[str]) -> 
     )
 
 
+def edit_media(message: Optional[discord.Message], *, needed: tuple[str, ...]) -> tuple[PanelMedia, list[Any]]:
+    """Get the media and attachments for an edit that replaces the panel on `message`.
+
+    Reuses the images already on the message when it has every one in `needed`, otherwise uploads them again.
+
+    Parameters
+    ----------
+    message : :class:`Optional[discord.Message]`
+        The message being edited.
+    needed : :class:`tuple[str, ...]`
+        The attachment names the replacement panel will reference.
+
+    Returns
+    -------
+    :class:`tuple[PanelMedia, list[Any]]`
+        The media for the replacement panel, and the `attachments` to pass to the edit.
+
+    """
+    media: Optional[PanelMedia] = media_from(message, needed=needed)
+    if media is None or message is None:
+        return UPLOADED_MEDIA, list(help_files(needed))
+
+    keep: dict[str, discord.Attachment] = {attachment.filename: attachment for attachment in message.attachments}
+    return media, [keep[name] for name in needed]
+
+
 # endregion
 
 
@@ -216,6 +244,8 @@ class HelpEntry:
     "If the command is a slash command, shown as `/name`, or not."
     requires: str = ""
     "What the caller needs, eg. `Manage Messages` or `Owner only`. Shown on the panel, never used to filter."
+    subcommands: tuple[str, ...] = ()
+    "The names of a group's subcommands the invoker can run, empty for a plain command."
 
 
 @dataclass(slots=True)
@@ -315,6 +345,7 @@ class KumaHelpPanel(discord.ui.LayoutView):
         prefixes: Sequence[str],
         selected: Optional[str] = None,
         media: PanelMedia = UPLOADED_MEDIA,
+        expired: bool = False,
     ) -> None:
         super().__init__(timeout=HELP_TIMEOUT)
         self.sections: Sequence[HelpSection] = sections
@@ -322,6 +353,8 @@ class KumaHelpPanel(discord.ui.LayoutView):
         self.prefixes: Sequence[str] = prefixes
         self.selected: Optional[str] = selected
         self.media: PanelMedia = media
+        # The message the panel is on, set after it is sent so `on_timeout` can edit it
+        self.message: Optional[discord.Message] = None
 
         # The section the panel is opened on, None for the overview
         self.focus: Optional[HelpSection] = None
@@ -344,6 +377,12 @@ class KumaHelpPanel(discord.ui.LayoutView):
         # The banner closes the overview like `/about` does with `set_image`. A focused list keeps that room for commands
         if self.focus is None:
             container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(self.media.banner)))
+        # A timed out panel no longer answers its controls, so it drops them and says why
+        if expired:
+            container.add_item(discord.ui.TextDisplay(EXPIRED_LINE))
+            self.add_item(container)
+            return
+
         self.add_item(container)
 
         # Navigation goes outside the container, it acts on the panel instead of being part of it
@@ -398,7 +437,11 @@ class KumaHelpPanel(discord.ui.LayoutView):
                     if entry.requires == OWNER_ONLY
                     else f" {UnicodeTable.middle_dot} needs **{entry.requires}**"
                 )
-            lines.append(f"**{label}**{params}\n-# {entry.summary}{alias}{needs}")
+            # A group's subcommands get their own line, so `reminder list` shows up without crowding the drawer
+            subcommands: str = ""
+            if entry.subcommands:
+                subcommands = f"\n-# Subcommands: {', '.join(f'`{name}`' for name in entry.subcommands)}"
+            lines.append(f"**{label}**{params}\n-# {entry.summary}{alias}{needs}{subcommands}")
 
         if remaining := len(section.entries) - len(window):
             lines.append(f"-# ...and {remaining} more. Ask about one by name for the details.")
@@ -443,21 +486,38 @@ class KumaHelpPanel(discord.ui.LayoutView):
 
         """
         needed: tuple[str, ...] = (THUMBNAIL_NAME,) if selected else (BANNER_NAME, THUMBNAIL_NAME)
-        media: Optional[PanelMedia] = media_from(interaction.message, needed=needed)
+        media, attachments = edit_media(interaction.message, needed=needed)
 
         panel = KumaHelpPanel(
             sections=self.sections,
             user_id=self.user_id,
             prefixes=self.prefixes,
             selected=selected,
-            media=media or UPLOADED_MEDIA,
+            media=media,
         )
-
-        keep: dict[str, discord.Attachment] = {
-            attachment.filename: attachment for attachment in (interaction.message.attachments if interaction.message else [])
-        }
-        attachments: list[Any] = [keep[name] for name in needed] if media is not None else list(help_files(needed))
         await interaction.response.edit_message(view=panel, attachments=attachments)
+        panel.message = interaction.message
+        # The new panel owns the message now. Left running, this panel's timer would expire the new one early
+        self.stop()
+
+    async def on_timeout(self) -> None:
+        """Swap the panel for a copy without its controls, so a later click doesn't fail with no reply."""
+        if self.message is None:
+            return
+
+        media, attachments = edit_media(self.message, needed=self.media_names)
+        expired = KumaHelpPanel(
+            sections=self.sections,
+            user_id=self.user_id,
+            prefixes=self.prefixes,
+            selected=self.selected,
+            media=media,
+            expired=True,
+        )
+        try:
+            await self.message.edit(view=expired, attachments=attachments)
+        except discord.HTTPException as e:
+            LOGGER.warning("<%s.%s> | Failed to expire the help panel. | Error: %s", __class__.__name__, "on_timeout", e)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """Reject anyone but the person who asked for help."""
@@ -480,10 +540,15 @@ class KumaCommandPanel(discord.ui.LayoutView):
         subcommands: Sequence[HelpEntry],
         user_id: int,
         media: PanelMedia = UPLOADED_MEDIA,
+        expired: bool = False,
     ) -> None:
         super().__init__(timeout=HELP_TIMEOUT)
+        self.command: commands.Command[Any, ..., Any] = command
+        self.subcommands: Sequence[HelpEntry] = subcommands
         self.user_id: int = user_id
         self.media_names: tuple[str, ...] = (THUMBNAIL_NAME,)
+        # The message the panel is on, set after it is sent so `on_timeout` can edit it
+        self.message: Optional[discord.Message] = None
 
         container: discord.ui.Container = discord.ui.Container(accent_colour=discord.Color.og_blurple())
         container.add_item(
@@ -523,8 +588,32 @@ class KumaCommandPanel(discord.ui.LayoutView):
                 ),
             )
 
+        # A timed out panel no longer answers its Close button, so it drops it and says why
+        if expired:
+            container.add_item(discord.ui.TextDisplay(EXPIRED_LINE))
+            self.add_item(container)
+            return
+
         self.add_item(container)
         self.add_item(discord.ui.ActionRow(HelpCloseButton()))
+
+    async def on_timeout(self) -> None:
+        """Swap the panel for a copy without its Close button, so a later click doesn't fail with no reply."""
+        if self.message is None:
+            return
+
+        media, attachments = edit_media(self.message, needed=self.media_names)
+        expired = KumaCommandPanel(
+            command=self.command,
+            subcommands=self.subcommands,
+            user_id=self.user_id,
+            media=media,
+            expired=True,
+        )
+        try:
+            await self.message.edit(view=expired, attachments=attachments)
+        except discord.HTTPException as e:
+            LOGGER.warning("<%s.%s> | Failed to expire the command panel. | Error: %s", __class__.__name__, "on_timeout", e)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """Reject anyone but the person who asked for help."""
@@ -594,7 +683,7 @@ class KumaHelpCommand(commands.HelpCommand):
 
     async def _send(self, view: Union[KumaHelpPanel, KumaCommandPanel]) -> None:
         # Nobody needs a ping for a help panel they just asked for
-        await self.get_destination().send(
+        view.message = await self.get_destination().send(
             view=view,
             files=help_files(view.media_names),
             allowed_mentions=discord.AllowedMentions.none(),
@@ -681,7 +770,15 @@ class KumaHelpCommand(commands.HelpCommand):
         sections: list[HelpSection] = []
         for cog, cog_commands in mapping.items():
             usable: list[commands.Command[Any, ..., Any]] = await self.filter_commands(cog_commands, sort=True)
-            entries: list[HelpEntry] = [self._entry(command) for command in usable]
+            entries: list[HelpEntry] = []
+            for command in usable:
+                entry: HelpEntry = self._entry(command)
+                # Only the group itself is in the mapping, so its subcommands would never show in the drawer
+                if isinstance(command, commands.Group):
+                    children: list[commands.Command[Any, ..., Any]] = await self.filter_commands(command.commands, sort=True)
+                    entry.subcommands = tuple(child.name for child in children)
+                entries.append(entry)
+
             entries.extend(self._app_entries(cog))
             if not entries:
                 continue

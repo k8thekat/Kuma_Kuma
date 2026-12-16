@@ -331,12 +331,12 @@ wheels = [
 
 [[package]]
 name = "cc-ampapi"
-version = "4.6.1"
-source = { git = "https://github.com/k8thekat/AMPAPI_Python.git?branch=developer#93abef433a584accf3febcfaae0dad5cff5f2850" }
+version = "5.1.2"
+source = { git = "https://github.com/k8thekat/AMPAPI_Python.git?rev=c1313f7#c1313f7369cf2b5cc2b4bce990e34371079f97ec" }
 dependencies = [
     { name = "aiohttp" },
-    { name = "dataclass-wizard" },
     { name = "pyotp" },
+    { name = "typing-extensions" },
 ]
 
 [[package]]
@@ -666,18 +666,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/12/aa/0b4e110729a86b434196d15e2e2839d992a9b8f3003f0569c77e27a9faca/curl_cffi-0.16.3-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:82cc688349c8e8955d346cc5cc7759b68742edc587ae47ba5783a096502a7a92", size = 13259593, upload-time = "2026-09-02T11:58:17.971Z" },
     { url = "https://files.pythonhosted.org/packages/4c/3a/e4f199cfc9f131411543aacdf6811d8b72b81ce6ac6e9f6ddffecfc31e54/curl_cffi-0.16.3-cp314-cp314t-win_amd64.whl", hash = "sha256:72376595490c4822ad1a5360adb568660ca66dff4ba2c2de2912778c15f43edb", size = 2031033, upload-time = "2026-09-02T11:58:19.949Z" },
     { url = "https://files.pythonhosted.org/packages/18/8f/9354e5552982d38abd3ce2db859f049fee6bff0eee4e25aacaaa2b29f0b4/curl_cffi-0.16.3-cp314-cp314t-win_arm64.whl", hash = "sha256:b450fad876aa9f9ed3edfb6e3a48a8c28eafa66aae634eff17800a8b5006568d", size = 1782234, upload-time = "2026-09-02T11:58:21.629Z" },
-]
-
-[[package]]
-name = "dataclass-wizard"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b1/9d/465deff762411b97cc37fdd475402484724f695af042fa89ff221f725172/dataclass_wizard-1.0.0.tar.gz", hash = "sha256:d458e6a97585377337f1633e5738ee1c051e84ca7726276ecde78d6534e485b5", size = 449143, upload-time = "2026-07-03T03:21:14.302Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/8b/d4db2e85e6f0a5dd2e590eb646aea1cabbf3c4629aec2bc5a5540c7a4250/dataclass_wizard-1.0.0-py3-none-any.whl", hash = "sha256:0dc53acbfed4ca5fe6bbdc517003959afbd50c0794dec1f8405d3c4d8ae6690c", size = 305849, upload-time = "2026-07-03T03:21:12.252Z" },
 ]
 
 [[package]]
@@ -1058,7 +1046,7 @@ requires-dist = [
     { name = "async-universalis", git = "https://github.com/k8thekat/UniversalisAPI_wrapper.git" },
     { name = "asyncpraw" },
     { name = "attrs" },
-    { name = "cc-ampapi", git = "https://github.com/k8thekat/AMPAPI_Python.git?branch=developer" },
+    { name = "cc-ampapi", git = "https://github.com/k8thekat/AMPAPI_Python.git?rev=c1313f7" },
     { name = "colorlog" },
     { name = "discord-py" },
     { name = "fake-useragent" },
