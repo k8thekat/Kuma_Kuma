@@ -1,3 +1,55 @@
+# Version - 1.6.0 - [cc388d0](https://github.com/k8thekat/Kuma_Kuma/commit/cc388d0)
+## Gatekeeper rewrite and help panels
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the Gatekeeper rewrite.
+- Fixed the help panels failing after they time out.
+
+### kuma_kuma.py
+- Bumped the version to `1.6.0`.
+
+### utils/help.py
+- Fixed timed out help panels still showing working controls.
+	- A click after 3 minutes failed with "This interaction failed".
+	- The panel now drops its controls and says it timed out.
+- Fixed switching drawers leaving the old panel's timer running.
+- Added each group's subcommands to the help drawers.
+	- `reminder list`, `delete` and `clear` were missing.
+
+### pyproject.toml
+- Pinned `cc-ampapi` to the 5.1.2 commit.
+	- A branch pin let a relock pull in a breaking release.
+
+### uv.lock
+- Updated `cc-ampapi` from 4.6.1 to 5.1.2.
+- Removed `dataclass-wizard`, AMPAPI 5.x doesn't use it.
+
+### TODO.md
+- Added the `moogle-intuition` and `a-sonarr-radarr` pin entries.
+- Added the Gatekeeper status and chat loop entry.
+
+## Reminders
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the reminder cog.
+
+### kuma_kuma.py
+- Bumped the version to `1.5.0`.
+
+### utils/time.py
+- Added the time parser, ported from RoboDanny.
+	- It keeps RoboDanny's MPL-2.0 notice, the license sits in `utils/LICENSE_RoboDanny.txt`.
+- Moved the timezone helpers in from `utils/timezones.py`.
+- Added `find_timezone()`, moved out of the reminder cog.
+
+### utils/timezones.py
+- Removed, merged into `utils/time.py`.
+
+### pyproject.toml
+- Added the `parsedatetime` dependency.
+- Listed the MPL-2.0 license for the ported files.
+
+### NOTES.md
+- Listed which files are under the MPL-2.0.
+
 # Version - 1.4.0 - [c714269](https://github.com/k8thekat/Kuma_Kuma/commit/c714269)
 ## Grocery item history
 - *Claude AI-Assisted*
