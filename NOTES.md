@@ -7,6 +7,14 @@ already been decided and should stay decided.
 
 - moogle: `pip install git+https://github.com/k8thekat/moogles_intuition@development`
 
+## Code from RoboDanny (MPL-2.0)
+
+`utils/fuzzy.py` and `utils/time.py` are ported from [RoboDanny](https://github.com/Rapptz/RoboDanny) and stay under
+the MPL-2.0, the rest of the bot is GPL. Each keeps the MPL notice in its header, and the license ships as
+`utils/LICENSE_RoboDanny.txt` (listed in `pyproject.toml`). Anything else copied from RoboDanny gets the same header,
+or goes into one of those two files. `extensions/reminder.py` is only modelled after RoboDanny's reminder cog, so it
+credits it and stays GPL.
+
 ## Discord rendering
 
 ### `ansi` code blocks need the real ESC byte

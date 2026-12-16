@@ -922,7 +922,10 @@ requires-dist = [
 provides-extras = ["personal"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "neko-devkit", git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.4.0" }]
+dev = [
+    { name = "neko-devkit", git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.4.0" },
+    { name = "pytest", specifier = ">=9.2.0" },
+]
 
 [[package]]
 name = "googleapis-common-protos"
@@ -1027,6 +1030,7 @@ dependencies = [
     { name = "import-expression" },
     { name = "lxml" },
     { name = "moogle-intuition" },
+    { name = "parsedatetime" },
     { name = "pillow" },
     { name = "psutil" },
     { name = "python-dateutil" },
@@ -1064,6 +1068,7 @@ requires-dist = [
     { name = "import-expression" },
     { name = "lxml" },
     { name = "moogle-intuition", git = "https://github.com/k8thekat/moogles_intuition?branch=development" },
+    { name = "parsedatetime" },
     { name = "pillow" },
     { name = "psutil" },
     { name = "python-dateutil" },
@@ -1443,6 +1448,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ee/8b/aa9e2d8b8dfa7c946f7dec5d1f8f6ba8eca062f43509a06bdb5ce93d26c0/opentelemetry_api-1.44.0.tar.gz", hash = "sha256:67647e5e9566edcf421166fdf022b3537f818635daa852b289e34604dc6fb33a", size = 72406, upload-time = "2026-07-16T15:25:32.678Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ca/6f/a04e900f465ff3221ccc395522503e2d10e79fa21f2723c8e177aae1e0d1/opentelemetry_api-1.44.0-py3-none-any.whl", hash = "sha256:94b98c893a91b88657eaac1e3ba89618cdb85be6918196705354f34728b2cdef", size = 60018, upload-time = "2026-07-16T15:25:11.657Z" },
+]
+
+[[package]]
+name = "parsedatetime"
+version = "2.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/20/cb587f6672dbe585d101f590c3871d16e7aec5a576a1694997a3777312ac/parsedatetime-2.6.tar.gz", hash = "sha256:4cb368fbb18a0b7231f4d76119165451c8d2e35951455dfee97c62a87b04d455", size = 60114, upload-time = "2020-05-31T23:50:57.443Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9d/a4/3dd804926a42537bf69fb3ebb9fd72a50ba84f807d95df5ae016606c976c/parsedatetime-2.6-py3-none-any.whl", hash = "sha256:cb96edd7016872f58479e35879294258c71437195760746faffedb692aef000b", size = 42548, upload-time = "2020-05-31T23:50:56.315Z" },
 ]
 
 [[package]]
