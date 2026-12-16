@@ -1,3 +1,12 @@
+# Version - 1.6.1 - [3b72d17](https://github.com/k8thekat/Kuma_Kuma/commit/3b72d17)
+## xivcurrency sync fix
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the `xivcurrency` fix.
+	- The command sync failed, `query` had more than 25 choices.
+
+### kuma_kuma.py
+- Bumped the version to `1.6.1`.
+
 # Version - 1.6.0 - [cc388d0](https://github.com/k8thekat/Kuma_Kuma/commit/cc388d0)
 ## Gatekeeper rewrite and help panels
 - *Claude AI-Assisted*
