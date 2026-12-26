@@ -113,7 +113,7 @@
 ### Diablo 4 (`extensions/diablo4.py`)
 - Paginated inventory browser with filtering and comparison (currently a flat list, capped at 25).
 - In-game item icon resolver — needs a CDN or asset table from d4-cauldron to populate the `Thumbnail`.
-- Local LLM pipeline via Ollama — requires a vision-capable model (e.g. llava) with the `/api/generate` `images` parameter.
+- Local LLM pipeline via llama-server (`~/gitHub/local_llm`) - send the image as an `image_url` part to its `vision` model (Qwen3.6 35B A3B), with thinking off. It read a test tooltip exactly in ~8 s.
 - `DispatchedTask` keyed by a unique task ID to support multiple concurrent tasks per user.
 - Roll quality comparison and best-in-slot tracking across saved items.
 - Affix search — find saved items matching a stat filter.
@@ -132,7 +132,6 @@
 ### FFXIV (`extensions/ffxiv.py`)
 - Store a user's inventory via `Item.id` and `Item.quantity`.
     - Create a `to_dict()` function for an Inventory Item.
-- Switch to V2 Components.
 - Change most button styles to secondary.
 - ConsoleGamesWiki parsing via url searching.
 - Convert saved gifs/video into animated Emojis.

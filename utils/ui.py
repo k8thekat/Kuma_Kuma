@@ -1010,7 +1010,7 @@ class KumaView(discord.ui.View):
         .. warning::
             This deliberately does **not** overwrite an existing footer. Doing so destroys anything the
             caller put there - `claude.py` writes the run cost into the final page's footer and
-            `ollama.py` the token count - and since the embed is mutated in place the original text is
+            `llm.py` the token count - and since the embed is mutated in place the original text is
             lost for good, not just for the current render. Callers that want page numbers alongside
             their own text should build both into the footer themselves.
 
