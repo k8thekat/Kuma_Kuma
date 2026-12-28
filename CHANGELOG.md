@@ -1,3 +1,45 @@
+# Version - 1.7.0 - [7c3e2b6](https://github.com/k8thekat/Kuma_Kuma/commit/7c3e2b6)
+## Release notes
+- A command on cooldown replies with the seconds left.
+
+## Version 1.7.0
+- *Claude AI-Assisted*
+- Bumped the version to `1.7.0`.
+
+### kuma_kuma.py
+- Bumped `__version__` and `version_info` to 1.7.0.
+
+## Grocery walking order reversed
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the reversed walking order and the recipes.
+
+## Sauce AI check
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule for the `sauce` AI check.
+
+### kuma_kuma.py
+- Added a cooldown reply to `on_command_error()`.
+	- A cooldown was logged and reported as an error before.
+
+### utils/ai_detect.py
+- Added `MetadataDetector`, it reads a generator's marks from the image file.
+	- Stable Diffusion, ComfyUI, NovelAI and InvokeAI settings, and the IPTC AI source type.
+	- The check is free, no service is asked.
+
+### utils/danbooru.py
+- Updated the `Danbooru` docstring for posts tagged `ai-generated`.
+
+## Local LLM cog on llama-server
+- *Claude AI-Assisted*
+- Updated the `extensions` submodule.
+
+### TODO.md
+- Pointed the Diablo 4 vision pipeline entry at llama-server's `vision` model.
+- Removed the FFXIV "Switch to V2 Components" entry (Kat).
+
+### utils/ui.py
+- Updated a docstring for the renamed `llm.py`.
+
 # Version - 1.6.1 - [3b72d17](https://github.com/k8thekat/Kuma_Kuma/commit/3b72d17)
 ## xivcurrency sync fix
 - *Claude AI-Assisted*
