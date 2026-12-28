@@ -49,7 +49,7 @@ async-universalis = { git = "https://github.com/k8thekat/UniversalisAPI_wrapper.
 cc-ampapi = { git = "https://github.com/k8thekat/AMPAPI_Python.git", rev = "c1313f7" }
 googleapi-python = { path = "../GoogleAPI-python", editable = true }
 moogle-intuition = { git = "https://github.com/k8thekat/moogles_intuition", branch = "development" }
-neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.3.1" }
+neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.5.0" }
 
 [tool.ruff]
 target-version = "py312"
@@ -149,3 +149,6 @@ exclude = ["*/private/*", "*/.archive/*", "utils/fuzzy.py", "utils/timezones.py"
 # The version lives in the bot's entry point, and the changelog is written on `development` only.
 version_file = "kuma_kuma.py"
 branch = "development"
+# `extensions` adds its commits and release notes to each version. Never `extensions/private`, it's a private repo and
+# this changelog is public.
+submodules = ["extensions"]

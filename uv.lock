@@ -1070,7 +1070,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "neko-devkit", extras = ["http", "sql"], git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.3.1" }]
+dev = [{ name = "neko-devkit", extras = ["http", "sql"], git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.5.0" }]
 
 [[package]]
 name = "lxml"
@@ -1333,8 +1333,8 @@ wheels = [
 
 [[package]]
 name = "neko-devkit"
-version = "0.3.1"
-source = { git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.3.1#e9de23fc9bdc61b56acb4fbd9afa658d88c623b8" }
+version = "0.5.0"
+source = { git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.5.0#92c155c96cea2247a1c149f997af3e093fec1a58" }
 
 [package.optional-dependencies]
 http = [
