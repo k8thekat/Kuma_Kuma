@@ -54,6 +54,7 @@ __all__ = (
     "Detector",
     "DetectorChain",
     "HiveDetector",
+    "MetadataDetector",
     "SightengineDetector",
     "load_chain",
     "load_detectors",
@@ -352,6 +353,64 @@ class HiveDetector(Detector):
             if entry["class"] == "ai_generated":
                 return self.verdict(score=entry["value"], cost=self.price)
         return self.verdict(reason="Hive's answer had no `ai_generated` class.", cost=self.price)
+
+
+class MetadataDetector(Detector):
+    """Read the marks an AI image generator leaves in the image file.
+
+    - The file is read here and no service is asked. A check is free.
+    - A mark scores the image 1.0. A file without a mark gets no answer, most sites strip the marks on upload.
+    - We know the PNG text of Stable Diffusion, ComfyUI, NovelAI and InvokeAI, and the Stable Diffusion
+      comment in a JPEG or WebP.
+    - We know the IPTC "made by a generator" source type, which Content Credentials carry too.
+
+    Parameters
+    ----------
+    session : :class:`aiohttp.ClientSession`
+        The session the other detectors use. This detector makes no requests.
+
+    """
+
+    name: ClassVar[str] = "metadata"
+
+    @staticmethod
+    def read(image: bytes) -> Optional[str]:
+        """Look through an image file for a generator's mark and say what we found, None when the file has no mark."""
+        picture: Image.Image = Image.open(io.BytesIO(image))
+        # Only a PNG has `text`. Pillow decodes the file to reach the text saved after the pixels.
+        text: dict[str, str] = getattr(picture, "text", {})
+        if "Steps:" in text.get("parameters", ""):
+            return "The file holds Stable Diffusion settings."
+        # ComfyUI saves its node graph as JSON.
+        if text.get("prompt", "").lstrip().startswith("{") or text.get("workflow", "").lstrip().startswith("{"):
+            return "The file holds a ComfyUI workflow."
+        if text.get("Software") == "NovelAI":
+            return "The file is signed by NovelAI."
+        if "invokeai_metadata" in text or "sd-metadata" in text:
+            return "The file holds InvokeAI settings."
+
+        # A JPEG or WebP from Stable Diffusion keeps the settings in the EXIF user comment, as UTF-16.
+        comment: object = picture.getexif().get_ifd(0x8769).get(0x9286)
+        if isinstance(comment, bytes) and b"Steps:" in comment.replace(b"\x00", b""):
+            return "The file holds Stable Diffusion settings."
+        # The IPTC source type is spelled out in XMP and in Content Credentials.
+        if b"trainedAlgorithmicMedia" in image:
+            return "The tool that saved the file marked it as AI generated."
+        return None
+
+    async def score(self, *, url: str, image: Optional[bytes] = None) -> DetectorVerdict:  # noqa: ARG002 # We only read the file.
+        if image is None:
+            return self.verdict(reason="We need the downloaded file.")
+
+        try:
+            # Pillow blocks. We read the file off the event loop.
+            found: Optional[str] = await asyncio.to_thread(self.read, image)
+        except (OSError, ValueError) as e:
+            return self.verdict(reason=f"Failed to read the image: {e!r}")
+
+        if found is None:
+            return self.verdict(reason="The file has no generator marks.")
+        return self.verdict(score=1.0, reason=found)
 
 
 class SightengineDetector(Detector):

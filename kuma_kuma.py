@@ -953,6 +953,17 @@ class Kuma_Kuma(commands.Bot):  # noqa: N801
                 delete_after=30,
             )
             return
+        # A cooldown is the command doing its job too. We say how long is left and skip the error report.
+        if context.command is not None and isinstance(error, commands.CommandOnCooldown):
+            await context.send(
+                content=(
+                    f"> `{context.command.qualified_name}` is on cooldown, try again in **{int(error.retry_after) + 1}s**. "
+                    f"{self.emoji_table.kuma_shrug}"
+                ),
+                ephemeral=True,
+                delete_after=30,
+            )
+            return
         if context.command is not None:
             LOGGER.error(
                 "<%s.%s> | We encountered an error executing: %s", __class__.__name__, "on_command_error", context.command, exc_info=error

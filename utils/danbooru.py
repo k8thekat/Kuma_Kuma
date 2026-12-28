@@ -56,7 +56,7 @@ class Danbooru:
             original = res["post"].get("file_url")
 
     - A match carries the original file, the artist and where the uploader found the image.
-    - Danbooru bans AI art. A match also tells us a person made the image.
+    - Danbooru bans AI art. A match also tells us a person made the image, unless the post is tagged `ai-generated`.
     - Danbooru allows one search a second, with a burst of 20.
 
     Parameters
