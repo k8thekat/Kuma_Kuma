@@ -96,6 +96,13 @@
     - #5 Tag by the poster, a username rule and a list of AI authors.
 - #9 Check a post that shows Danbooru's original in Discord. If the image is missing, set `use_original = false` under `[DANBOORU]`.
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
+- #29 More reverse image search for an image Danbooru doesn't have (2026-12-30). An idea, not started.
+    - #29.1 SauceNao after Danbooru finds nothing: Pixiv, Twitter and other boorus, with a score and the artist. It has an
+      API, and needs a free account's key in the ini. The free key has a short-term and a daily limit, so start with the
+      `sauce` command and leave the crawler out.
+    - #29.2 iqdb.org after SauceNao, for Gelbooru, yande.re and Konachan. It has no API, so parse its results page.
+    - #29.3 Read the artist of a Pixiv match through `extensions/pixiv.py`.
+    - #29a Yandex is left out: no official API, and scraping it meets a captcha.
 
 ### Pixiv (`extensions/pixiv.py`)
 - #6.3 Check the first post from a followed artist (ふわり, illusts), plan in `.local_data/plans/pixiv_follow/plan.md`.
