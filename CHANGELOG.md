@@ -1,3 +1,59 @@
+# Version - 1.8.0 - [95afa5c](https://github.com/k8thekat/Kuma_Kuma/commit/95afa5c)
+- *Claude AI-Assisted*
+
+## Release notes
+- `/llm claude` asks Claude a question. Everyone can use it once a minute, and trusted users have no wait.
+- Right-click a message, then Apps and "Ask Claude", to ask about that message or to follow up on one of Claude's answers.
+
+## Ask Claude
+
+### extensions
+- Updated the submodule pointer for the Ask Claude commands.
+
+### kuma_kuma.py
+- Bumped the version to `1.8.0`.
+
+## TODO entries
+
+### TODO.md
+- Added #30, asking Claude from the LLM cog.
+- Shortened #29 to one line.
+	- Its parts moved to the plan file.
+
+## Reverse image search idea
+
+### TODO.md
+- Added #29, SauceNao and IQDB after Danbooru.
+
+## llama-server key
+- Updated the `extensions` submodule for the llama-server key.
+
+## Changelog reads extensions
+- Added the `extensions` submodule's commits and release notes to each version of the changelog.
+
+### pyproject.toml
+- Added `submodules = ["extensions"]` to `[tool.neko_changelog]`.
+	- `extensions/private` is never read, it's a private repo.
+- Updated the `neko-devkit` pin to `v0.5.0`.
+
+### .github/workflows/changelog.yml
+- Added `submodules: true` to the checkout.
+- Updated the `neko_devkit` pin to `v0.5.0`.
+
+### uv.lock
+- Updated `neko-devkit` to 0.5.0.
+
+## extensions
+- The `extensions` submodule's commits, `3a1c023` to `2bd0df6`.
+
+### Ask Claude
+
+#### extensions/private
+- Updated the submodule pointer for the Ask Claude commands.
+
+### llama-server key
+- Updated the `private` submodule for the llama-server key in `llm.py`.
+
 # Version - 1.7.0 - [7c3e2b6](https://github.com/k8thekat/Kuma_Kuma/commit/7c3e2b6)
 ## Release notes
 - A command on cooldown replies with the seconds left.
