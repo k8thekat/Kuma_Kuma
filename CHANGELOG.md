@@ -1,3 +1,25 @@
+# Version - 1.8.1 - [f977dec](https://github.com/k8thekat/Kuma_Kuma/commit/f977dec)
+- *Claude AI-Assisted*
+
+## Release notes
+- "Ask Claude" now reads a forwarded message. It used to say the message had no text or images.
+
+## Ask Claude on a forwarded message
+
+### extensions
+- Updated the submodule pointer for the forwarded message fix.
+
+### kuma_kuma.py
+- Bumped the version to `1.8.1`.
+
+## extensions
+- The `extensions` submodule's commits, `2bd0df6` to `bc100f9`.
+
+### Ask Claude on a forwarded message
+
+#### extensions/private
+- Updated the submodule pointer for the forwarded message fix.
+
 # Version - 1.8.0 - [95afa5c](https://github.com/k8thekat/Kuma_Kuma/commit/95afa5c)
 - *Claude AI-Assisted*
 
