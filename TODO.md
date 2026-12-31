@@ -96,13 +96,7 @@
     - #5 Tag by the poster, a username rule and a list of AI authors.
 - #9 Check a post that shows Danbooru's original in Discord. If the image is missing, set `use_original = false` under `[DANBOORU]`.
 - Tell me when a subreddit keeps failing, a DM that can be snoozed (#4a).
-- #29 More reverse image search for an image Danbooru doesn't have (2026-12-30). An idea, not started.
-    - #29.1 SauceNao after Danbooru finds nothing: Pixiv, Twitter and other boorus, with a score and the artist. It has an
-      API, and needs a free account's key in the ini. The free key has a short-term and a daily limit, so start with the
-      `sauce` command and leave the crawler out.
-    - #29.2 iqdb.org after SauceNao, for Gelbooru, yande.re and Konachan. It has no API, so parse its results page.
-    - #29.3 Read the artist of a Pixiv match through `extensions/pixiv.py`.
-    - #29a Yandex is left out: no official API, and scraping it meets a captcha.
+- #29 SauceNao and IQDB when Danbooru has no match, plan in `.local_data/plans/reverse_search/plan.md`.
 
 ### Pixiv (`extensions/pixiv.py`)
 - #6.3 Check the first post from a followed artist (ふわり, illusts), plan in `.local_data/plans/pixiv_follow/plan.md`.
@@ -124,6 +118,9 @@
 - `DispatchedTask` keyed by a unique task ID to support multiple concurrent tasks per user.
 - Roll quality comparison and best-in-slot tracking across saved items.
 - Affix search — find saved items matching a stat filter.
+
+### Local LLM (`extensions/private/llm.py`)
+- #30 Ask Claude: `/llm claude` and a right-click "Ask Claude" menu on my API key, plan in `.local_data/plans/claude_ask/plan.md`.
 
 ### Grocery (`extensions/private/grocery/`)
 - Map the person tags to people: E is Elliot, J is Jewell, K is Kat, S is Sammy (#18f).
