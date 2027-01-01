@@ -1,3 +1,25 @@
+# Version - 1.8.2 - [4d242ee](https://github.com/k8thekat/Kuma_Kuma/commit/4d242ee)
+- *Claude AI-Assisted*
+
+## Release notes
+- A long `/llm ask` or `/llm claude` answer keeps its code block whole on every page. The block used to break where the answer was cut.
+
+## Code blocks across pages
+
+### extensions
+- Updated the submodule pointer for the code block fix.
+
+### kuma_kuma.py
+- Bumped the version to `1.8.2`.
+
+## extensions
+- The `extensions` submodule's commits, `bc100f9` to `0897ed3`.
+
+### Code blocks across pages
+
+#### extensions/private
+- Updated the submodule pointer for the code block fix.
+
 # Version - 1.8.1 - [f977dec](https://github.com/k8thekat/Kuma_Kuma/commit/f977dec)
 - *Claude AI-Assisted*
 
